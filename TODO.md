@@ -1,0 +1,277 @@
+# Refonte arrera-software.fr — TODO
+
+> Statut : **étape préliminaire** (cadrage). Rien n'est codé pour l'instant.
+
+## Décisions prises
+
+| Sujet | Choix |
+|---|---|
+| Backend | **Python 3.14** + **dernière version stable de Django** (à vérifier au moment de l'installation) + PostgreSQL |
+| Front | Pages rendues par **Django templates** (SEO natif) + **îlots React** (Vite) pour les parties interactives |
+| Back office | **Admin Django stylé** (thème type Unfold) + éditeur Markdown avec aperçu et upload d'images |
+| Logiciels | **Synchro automatique des GitHub Releases** (le site lit la dernière release et ses fichiers) |
+| Blue OS | ISO hébergées sur **`storage.arrera-software.fr`** (autre VPS) ; le site lit ce serveur |
+| Langues | **Français + anglais** (site, Blue OS et toutes les docs) |
+| Documentation | **MkDocs**, avec **3 projets séparés** : Librairy (Python/C++), doc des logiciels, doc Blue OS |
+| Style | Mélange Apple / Material 3 Expressive / GTK 4 (Libadwaita), dans l'esprit de getfedora.org |
+| Hébergement | Conteneurs **Podman**. Dev : ce VPS, sans domaine. Prod : un autre serveur, derrière **NPM Plus** (déjà en place) |
+
+### Adresses
+
+| Contenu | Prod | Dev (ce VPS) |
+|---|---|---|
+| Site principal + admin | `https://arrera-software.fr` | `http://<ip>:8000` |
+| Doc des logiciels | `https://arrera-software.fr/docs/` | `http://<ip>:8000/docs/` |
+| Blue OS | `https://blue.arrera-software.fr` | `http://<ip>:8001` |
+| Doc Blue OS | `https://blue.arrera-software.fr/docs/` | `http://<ip>:8001/docs/` |
+| Librairy (Python/C++) | `https://librairy.arrera-software.fr` | `http://<ip>:8002` |
+| ISO Blue OS (externe) | `https://storage.arrera-software.fr/blueos/` | idem (lecture seule) |
+
+## Questions ouvertes
+
+- [ ] **Blue OS** : publieras-tu des GitHub Releases sur `arrera-release` ? Sinon, on écrit les notes de version dans l'admin (voir phase 3).
+- [ ] **Librairy** : utilise-t-elle déjà un plugin de traduction (ex. `mkdocs-static-i18n`) ? On reprend le même pour les autres docs. (Se verra à la réintégration.)
+
+### Validé
+
+- [x] Contact : proposition de la phase 3 validée (formulaire en base + notification, bugs → Issues GitHub, ALTCHA).
+- [x] Storage : ajout d'un `SHA256SUMS` par dossier et de l'index JSON sur `storage.arrera-software.fr` (à faire de ton côté, voir phase 3).
+- [x] Doc des logiciels sous `arrera-software.fr/docs/`.
+- [x] E-mails : envoi par **ton serveur mail** (autre VPS), en SMTP authentifié.
+- [x] Blue OS a sa propre organisation GitHub : [`Arrera-Blue`](https://github.com/Arrera-Blue).
+- [x] Articles : la version anglaise est **facultative**. Sans traduction, la page EN affiche le texte français avec la mention « Article disponible en français uniquement ».
+
+---
+
+## Phase 0 — Cadrage et contenu
+
+- [ ] Inventorier le contenu du site actuel : textes, images `.webp`, 11 articles.
+- [ ] Lister les anciennes URLs et prévoir des **redirections 301**, pour ne pas perdre le référencement :
+  - `/index`, `/assistant`, `/interface`, `/hub`, `/hub.php`, `/articles`, `/contact`, `/a-propos` → nouvelles pages
+  - `/discoverSix`, `/discoverRyley`, `/discoverCopilote`, `/discoverArreraMd.php` → fiches logiciels
+  - `/docSix`, `/docRyley`, `/docCopilote` → `/docs/six/`, `/docs/ryley/`, `/docs/copilote/`
+- [ ] Lister les logiciels et leur dépôt GitHub :
+  - Arrera Hub — `Arrera-Software/arrera_hub`
+  - Arrera Interface (I2026, I2025 LTS ; I2024 archivée) — `Arrera-Software/Arrera-Interface`
+  - Arrera SIX — `Arrera-Software/Six`
+  - Arrera RYLEY — `Arrera-Software/Ryley`
+  - Arrera COPILOTE — `Arrera-Software/Arrera-Copilote`
+  - Arrera Markdown — dépôt ?
+  - Composants (Neuron Network, Gazelle, Lynx, Arrera TK) : à présenter, sans téléchargement ?
+- [ ] Récupérer les logos en bonne qualité, idéalement en SVG.
+- [ ] Visuels Blue OS déjà disponibles : dépôts [`Arrera-Blue/asset`](https://github.com/Arrera-Blue/asset) (`svg/`, `icone/`, `baniere/`, `wallpaper/`), [`arrera-branding`](https://github.com/Arrera-Blue/arrera-branding) (avec un dossier `editions/`) et [`arrera-wallpapers`](https://github.com/Arrera-Blue/arrera-wallpapers). À utiliser pour les maquettes Blue OS.
+- [ ] Récupérer le contenu actuel de la doc des assistants (`/docSix`…) pour le passer en Markdown.
+
+### Arborescence
+
+```
+arrera-software.fr                    (Django, ports dev 8000)
+  /fr/ … /en/ …           Préfixe de langue sur toutes les pages
+  /                       Accueil (avec un encart qui renvoie vers Blue OS)
+  /logiciels/             Catalogue (filtres : assistants, interface, outils)
+  /logiciels/<slug>/      Fiche logiciel + téléchargement par OS + historique des versions + lien vers la doc
+  /articles/              Liste des articles (+ flux RSS par langue)
+  /articles/<slug>/       Article
+  /a-propos/  /contact/   Pages simples
+  /docs/                  ► MkDocs « Logiciels » (SIX, Ryley, Copilote, Hub, Interface…)
+  /<admin>/               Back office (unique pour tout le site, Blue OS compris)
+
+blue.arrera-software.fr               (même Django, port dev 8001)
+  /                       Accueil Blue OS, dans l'esprit getfedora.org
+  /editions/              Home · School · Enterprise · Server (comparatif)
+  /telecharger/           Choix de l'édition et de l'architecture (x86_64 / ARM64), checksum, prérequis
+  /docs/                  ► MkDocs « Blue OS » (installation, utilisation…)
+
+librairy.arrera-software.fr           (statique, port dev 8002)
+  /                       ► MkDocs « Librairy » (ArreraTk, ArreraQT, Pycozmo…)
+```
+
+Un seul projet Django sert `arrera-software.fr` et `blue.arrera-software.fr`. Il choisit les routes selon l'hôte de la requête : le domaine en prod, le port en dev.
+
+Les 3 docs sont des **projets MkDocs indépendants** : chacun a son dossier, son build, sa navigation et sa recherche. Elles ne se mélangent pas. Elles partagent seulement un thème commun (couleurs, polices, barre de navigation).
+
+## Phase 1 — Design et maquettes
+
+**Maquettes nécessaires** (elles fixent le style, le reste en découle) :
+
+- [ ] **Design system** : palette claire et sombre (couleur d'accent Arrera), typographie, rayons, ombres, boutons (« pill » M3 Expressive), cartes, barre de navigation (dont la **barre commune Arrera · Blue OS · Librairy** et le **sélecteur FR/EN**), pied de page, badges de version.
+- [ ] **Accueil** : hero, mise en avant de Blue OS et des assistants, derniers articles.
+- [ ] **Fiche logiciel** : bouton de téléchargement qui détecte l'OS, autres plateformes, captures, notes de version.
+- [ ] **Accueil Blue OS** : grand visuel, présentation des 4 éditions.
+- [ ] **Téléchargement Blue OS** : choix de l'édition et de l'architecture, checksum, prérequis.
+- [ ] **Article** : mise en page de lecture (largeur de texte, code, images).
+- [ ] Version **mobile** des pages ci-dessus.
+
+**Pas besoin de maquette** (déduites du design system) :
+
+- Catalogue logiciels, liste d'articles, comparatif des éditions (grilles de cartes / tableau).
+- À propos, Contact, 404.
+- Back office : thème de l'admin, on ajuste juste les couleurs.
+- Les 3 docs MkDocs : thème Material avec nos couleurs et polices en CSS.
+
+## Phase 2 — Infrastructure Podman
+
+- [ ] Arborescence du dépôt :
+  ```
+  backend/          Django
+  frontend/         Îlots React (Vite)
+  docs/
+    theme/          Thème MkDocs commun (overrides, CSS, barre commune)
+    logiciels/      MkDocs doc des logiciels
+    blueos/         MkDocs doc Blue OS
+    librairy/       MkDocs Librairy (projet existant réintégré)
+  deploy/           Nginx interne, Quadlet, scripts
+  ```
+- [ ] `Containerfile` de l'app, multi-étapes : build Vite (Node) → image Python finale (Gunicorn). Node n'est donc pas requis sur la machine.
+- [ ] `Containerfile` du conteneur `web` : build des 3 MkDocs → image Nginx qui contient les sites statiques.
+- [ ] `compose.yaml` (podman-compose) : `app` (Django/Gunicorn), `db` (PostgreSQL), `web` (Nginx interne). **Pas de NPM Plus dans le compose** : il tourne déjà sur le serveur de prod, à part, et n'est pas nécessaire en dev.
+- [ ] Image de base `python:3.14-slim`, avec Django en dernière version épinglée dans `requirements` ou `pyproject`.
+- [ ] Conteneur **`web` (Nginx interne)** : il expose les mêmes 3 ports en dev et en prod.
+  - `:8000` → `/docs/` = MkDocs logiciels, `/media/` = fichiers uploadés, le reste → Django ;
+  - `:8001` → `/docs/` = MkDocs Blue OS, le reste → Django ;
+  - `:8002` → MkDocs Librairy.
+- [ ] Fichiers statiques (CSS/JS) servis par Django avec **WhiteNoise**.
+- [ ] Adresses **paramétrées par variables d'environnement** (`SITE_URL`, `BLUE_URL`, `LIBRAIRY_URL`, `STORAGE_URL`), lues par Django et injectées dans les builds MkDocs (liens de la barre commune).
+- [ ] Fichiers `.env.dev` et `.env.prod`. En dev : `DEBUG=True` et pas d'indexation (`X-Robots-Tag: noindex`), au cas où le VPS serait accessible depuis Internet.
+- [ ] Ouvrir les ports 8000 à 8002 dans le pare-feu du VPS de dev (`firewalld`), ou passer par un tunnel SSH.
+- [ ] Production : unités **Quadlet** (systemd) sur AlmaLinux.
+
+### Fonctionnement en prod
+
+```
+Internet ──► NPM Plus (déjà en place : 80/443, certificats)
+              ├─ arrera-software.fr          ─► 127.0.0.1:8000 ┐
+              ├─ www.arrera-software.fr      ─► redirection 301 vers arrera-software.fr
+              ├─ blue.arrera-software.fr     ─► 127.0.0.1:8001 ├─ conteneur web (Nginx interne) ─► Django ─► PostgreSQL
+              └─ librairy.arrera-software.fr ─► 127.0.0.1:8002 ┘
+
+storage.arrera-software.fr  (autre VPS, inchangé) ◄── lu par Django pour lister les ISO
+```
+
+- [ ] DNS : enregistrements A/AAAA des trois domaines (+ `www`) vers l'IP du serveur, si ce n'est pas déjà fait.
+- [ ] Dans NPM Plus : un « Proxy Host » par domaine vers le bon port, avec SSL, Force SSL et HTTP/2.
+- [ ] Les ports 8000 à 8002 sont publiés sur `127.0.0.1` seulement (ou sur un réseau partagé avec NPM Plus, s'il tourne en conteneur).
+- [ ] Django derrière un proxy : `SECURE_PROXY_SSL_HEADER`, `USE_X_FORWARDED_HOST`, vraie IP du client pour la limite de débit.
+- [ ] Podman rootless : `loginctl enable-linger` pour que les services démarrent sans session ouverte.
+- [ ] Déploiement : build des images (en dev ou par une GitHub Action) → push vers un registre (GHCR) → `pull` sur le serveur → `migrate` → redémarrage des services. À regrouper dans un script `deploy.sh`.
+- [ ] Mises à jour automatiques des images avec `podman auto-update` (en option).
+- [ ] Volumes persistants (BDD, médias).
+- [ ] Sauvegardes quotidiennes (`pg_dump` + médias), copiées hors du serveur.
+- [ ] Secrets via `.env` ou `podman secret` (clé Django, mot de passe BDD, token GitHub, SMTP).
+
+## Phase 3 — Backend Django
+
+- [ ] Projet Django et réglages séparés dev/prod.
+- [ ] Routage par hôte : `urls_site.py` et `urls_blue.py`, plus un helper pour construire des liens absolus d'un site à l'autre.
+- [ ] **Traductions FR/EN** :
+  - interface traduite avec l'i18n de Django (fichiers `.po`), URLs préfixées `/fr/` et `/en/` (`i18n_patterns`) ;
+  - langue détectée à la première visite depuis le navigateur, puis mémorisée ;
+  - contenus en base (articles, fiches logiciels, éditions Blue OS) traduisibles avec `django-modeltranslation` (un champ par langue dans l'admin) ;
+  - SEO : balises `hreflang` et sitemap par langue.
+
+### Logiciels
+
+- [ ] App `software` : modèles `Software` (nom, slug, catégorie, dépôt GitHub, icône, description FR/EN, captures, mis en avant, lien vers la doc), `Release`, `Asset` (fichier, OS, architecture, taille).
+- [ ] Synchro GitHub : commande `manage.py sync_releases` (timer systemd) et/ou webhook GitHub « release published ». Cache ETag, token pour ne pas dépasser la limite de requêtes.
+- [ ] Règles de détection de l'OS d'un fichier (`.exe`/`.msi` → Windows, `.AppImage`/`.deb`/`.rpm` → Linux, `.dmg` → macOS).
+
+### Blue OS
+
+- [ ] App `blueos` : `Edition` (home, school, enterprise, server ; nom, description FR/EN, public visé, prérequis, ordre) et `Image` (édition, version/année, architecture, URL, taille, SHA256, date).
+- [ ] **Synchro depuis `storage.arrera-software.fr`** : commande `manage.py sync_blueos`.
+  - Lit `/blueos/x86_64/` et `/blueos/arm64/` ;
+  - reconnaît les noms `arrera-blue-<édition>-<année>-<arch>.iso` ;
+  - récupère la taille et la date par une requête `HEAD` ;
+  - lit le SHA256 dans `SHA256SUMS` s'il existe ;
+  - une édition inconnue est créée en brouillon dans l'admin.
+- [ ] **Lien avec l'organisation GitHub [`Arrera-Blue`](https://github.com/Arrera-Blue)** :
+  - « Code source » → l'organisation ; « Signaler un bug » → Issues de `arrera-release` (ou d'un dépôt dédié) ;
+  - page « Composants » optionnelle : les briques maison (arrera-dock, arrera-top-bar, arrera-app-menu, arrera-spot, arrera-installer, Blue Hub, Package Manager…) avec un lien vers leur dépôt ;
+  - **notes de version** : aucun dépôt n'a de GitHub Release pour l'instant. Elles s'écrivent donc dans l'admin (modèle `BlueRelease` lié à l'année et aux images). Si des Releases sont publiées un jour sur `arrera-release`, on y branche la synchro de l'app `software`.
+- [ ] **À faire côté storage** (recommandé) :
+  - [ ] Générer un `SHA256SUMS` dans chaque dossier (`sha256sum *.iso > SHA256SUMS`), indispensable pour que les utilisateurs vérifient l'ISO.
+  - [ ] Activer `autoindex_format json;` (ou un `manifest.json`), plus fiable que lire la page HTML.
+  - [ ] Optionnel : signature GPG (`SHA256SUMS.asc`).
+- [ ] Téléchargement : lien direct vers le storage (le site n'héberge pas les ISO). Compteur de clics en option.
+- [ ] Dossier `storage/software/` (vide pour l'instant) : on pourra plus tard y mettre un miroir des logiciels.
+
+### Articles
+
+- [ ] App `blog` : `Article` (titre, slug, résumé, image de couverture, contenu Markdown, tags, auteur, brouillon/publié, date de publication), en FR/EN.
+- [ ] Rendu Markdown sécurisé (sanitization) avec coloration du code.
+- [ ] Choisir sur quel site un article s'affiche (site principal, Blue OS, ou les deux) : les actus Blue OS apparaissent ainsi sur `blue.`.
+
+### Contact (proposition)
+
+- [ ] Formulaire : nom, e-mail, **type de demande** (question, partenariat, presse, autre), message, case de consentement RGPD.
+- [ ] **Bug ou demande de fonctionnalité** : pas de mail, on redirige vers les Issues GitHub du bon logiciel (liste déroulante). Ça évite les bugs perdus dans la boîte mail.
+- [ ] Messages **enregistrés en base** et consultables dans l'admin (statut : nouveau / traité), avec une **notification par e-mail** à `contact@arrera-software.fr`. Rien n'est perdu si le mail échoue.
+- [ ] Anti-spam sans Google ni cookies :
+  - **ALTCHA** (preuve de travail auto-hébergée, invisible, conforme RGPD) ;
+  - champ piège (honeypot) ;
+  - limite de débit par IP.
+- [ ] Accusé de réception automatique à l'expéditeur (FR/EN).
+- [ ] **Envoi via ton serveur mail** :
+  - un compte dédié (ex. `noreply@arrera-software.fr`) avec son propre mot de passe, pour ne pas utiliser ta boîte perso ;
+  - SMTP sur le port 587 en STARTTLS (ou 465 en TLS). Paramètres dans `.env` : `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` ;
+  - vérifier que le serveur de prod peut joindre le serveur mail sur ce port (pare-feu des deux côtés) ;
+  - vérifier SPF, DKIM et DMARC du domaine, pour que les accusés de réception n'arrivent pas en spam ;
+  - le champ « Répondre à » de la notification = l'e-mail du visiteur, pour lui répondre en un clic ;
+  - en dev : envoi désactivé (les mails s'affichent dans la console) ou relais de test (Mailpit en conteneur).
+- [ ] Envoi des mails en arrière-plan ou avec un délai d'attente court : si le serveur mail ne répond pas, le formulaire reste rapide et le message est quand même enregistré.
+- [ ] RGPD : suppression automatique des messages après 12 mois (commande planifiée), mention d'information sous le formulaire.
+
+### SEO
+
+- [ ] `sitemap.xml` (par site et par langue), flux RSS, balises OpenGraph et Twitter, `hreflang`, URLs propres, redirections 301.
+
+## Phase 4 — Front (templates + îlots React)
+
+- [ ] Intégration de Vite dans Django (`django-vite`).
+- [ ] Design system en CSS (variables, thème clair/sombre selon `prefers-color-scheme`). Un fichier de jetons (couleurs, polices, rayons) partagé avec le thème MkDocs.
+- [ ] **Navigation entre les sites** : une barre commune en haut de toutes les pages (site, Blue OS, les 3 docs), sur le principe de getfedora.org et de la barre globale d'Apple. Elle propose **Arrera Software · Blue OS · Librairy**, avec le site actif mis en évidence, et le **sélecteur FR/EN**.
+  - Liens construits à partir de `SITE_URL`, `BLUE_URL` et `LIBRAIRY_URL`, donc justes en dev (ports) comme en prod (domaines).
+  - En changeant de site, on garde la langue choisie.
+  - Liens contextuels en plus : encart Blue OS sur l'accueil, « Documentation » sur les fiches logiciels, « Télécharger les logiciels Arrera » sur Blue OS.
+- [ ] Templates : base, accueil, catalogue, fiche logiciel, accueil Blue OS, éditions, téléchargement Blue OS, articles, contact, pages simples.
+- [ ] Îlots React prévus :
+  - bouton de téléchargement qui détecte l'OS (logiciels) ;
+  - sélecteur édition × architecture qui détecte ARM ou x86, avec copie du SHA256 (Blue OS) ;
+  - galerie et carrousel de captures ;
+  - recherche et filtres (logiciels, articles) ;
+  - bascule du thème ;
+  - formulaire de contact (widget ALTCHA, validation en direct).
+- [ ] Animations « expressives » discrètes (respect de `prefers-reduced-motion`).
+- [ ] Accessibilité (contraste, clavier) et performance (images `.webp`/`.avif`, lazy loading).
+
+## Phase 5 — Back office
+
+- [ ] Thème de l'admin (Unfold ou équivalent) aux couleurs Arrera.
+- [ ] Éditeur Markdown avec aperçu en direct et upload d'images (glisser-déposer), avec onglets FR / EN.
+- [ ] Brouillons, programmation de publication, bouton « voir sur le site ».
+- [ ] Boutons « Synchroniser maintenant » (logiciels GitHub, ISO Blue OS).
+- [ ] Boîte de réception des messages de contact.
+- [ ] Sécurité : URL d'admin non standard, 2FA (django-otp), limite des tentatives de connexion.
+
+## Phase 6 — Documentation (3 projets MkDocs)
+
+- [ ] **Thème commun** (`docs/theme/`) : surcharge de Material for MkDocs (`overrides/main.html`) avec la barre commune, les couleurs, les polices et le logo. Les 3 projets l'utilisent.
+- [ ] **Traduction FR/EN** : le même plugin pour les 3 projets (ex. `mkdocs-static-i18n`), aligné sur Librairy.
+- [ ] **Librairy** (`docs/librairy/`) : réintégrer le projet existant, sans changer les URLs, donc sans redirection.
+- [ ] **Doc des logiciels** (`docs/logiciels/`) : SIX, Ryley, Copilote, puis Hub, Interface et Arrera Markdown. Reprise du contenu de `/docSix`, `/docRyley` et `/docCopilote`.
+- [ ] **Doc Blue OS** (`docs/blueos/`) : installation (clé USB, vérification du SHA256), différences entre éditions, premiers pas.
+- [ ] Build des 3 projets dans le `Containerfile` du conteneur `web`.
+- [ ] Liens croisés : fiche logiciel → sa doc ; page de téléchargement Blue OS → guide d'installation.
+
+## Phase 7 — Migration et mise en ligne
+
+- [ ] Importer les 11 articles existants et les images.
+- [ ] Première synchro des releases GitHub et des ISO Blue OS.
+- [ ] Traduire en anglais les pages principales (les articles peuvent suivre plus tard).
+- [ ] Tests : modèles, synchros (réponses GitHub et storage simulées), pages principales, formulaire de contact.
+- [ ] Recette mobile et desktop, Lighthouse.
+- [ ] Quelques jours avant : baisser le TTL des DNS (ex. 300 s).
+- [ ] Tester le serveur de prod **avant** la bascule, en pointant les domaines vers sa nouvelle IP dans le fichier `hosts` de ton poste.
+- [ ] Bascule DNS, puis vérifier les certificats, les redirections 301 et les trois domaines.
+- [ ] Google Search Console : envoyer les nouveaux sitemaps.
+- [ ] Garder l'ancien site disponible quelques jours, au cas où il faudrait revenir en arrière.
