@@ -1,4 +1,4 @@
-"""Routes de arrera-software.fr (port 8000)."""
+"""Routes d'arrera-software.fr (port 8000)."""
 
 from django.conf import settings
 from django.conf.urls.i18n import i18n_patterns
@@ -22,7 +22,7 @@ urlpatterns = [
 ]
 
 urlpatterns += i18n_patterns(
-    path("", core.placeholder, name="home"),
+    path("", core.home, name="home"),
     prefix_default_language=True,
 )
 

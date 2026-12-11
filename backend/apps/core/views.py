@@ -17,6 +17,11 @@ def robots_txt(request):
     return HttpResponse("User-agent: *\nAllow: /\n", content_type="text/plain")
 
 
+def home(request):
+    """Accueil d'arrera-software.fr."""
+    return render(request, "core/home.html")
+
+
 def placeholder(request):
     """Page provisoire, en attendant les vraies pages (après validation des maquettes)."""
     return render(request, "core/placeholder.html")

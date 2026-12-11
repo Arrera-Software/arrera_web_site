@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block content %}
+{% get_current_language as LANG %}
+<section class="hero" aria-labelledby="hero-title">
+  <h1 class="hero__title" id="hero-title">Arrera Software</h1>
+  <p class="hero__subtitle">{% translate "Une organisation française de développement de logiciels open-source." %}</p>
+</section>
+
+<nav class="m3-group" aria-label="{% translate 'Accès rapides' %}">
+  <a class="m3-btn m3-btn--filled" href="{{ BLUE_URL }}/{{ LANG }}/telecharger/">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>
+    <span>{% translate "Télécharger BlueOS" %}</span>
+  </a>
+  <a class="m3-btn m3-btn--tonal" href="/{{ LANG }}/logiciels/arrera-hub/#telecharger">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>
+    <span>{% translate "Télécharger Hub" %}</span>
+  </a>
+  <a class="m3-btn m3-btn--outlined" href="/{{ LANG }}/logiciels/?type=assistant">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.4A.5.5 0 0 1 5 19v-3.1A2.5 2.5 0 0 1 4 14V5.5Z"/></svg>
+    <span>{% translate "Assistants" %}</span>
+  </a>
+  <a class="m3-btn m3-btn--outlined" href="/{{ LANG }}/logiciels/?type=application">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="3.25"/></svg>
+    <span>{% translate "Applications" %}</span>
+  </a>
+</nav>
+{% endblock %}

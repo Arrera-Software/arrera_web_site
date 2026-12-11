@@ -1,0 +1,36 @@
+{% load i18n static %}{% get_current_language as LANG %}
+<header class="site-header">
+  <nav class="navbar" aria-label="{% translate 'Navigation principale' %}">
+    <a class="navbar__logo" href="{{ SITE_URL }}/{{ LANG }}/">
+      {# LOGO : déposer le logo dans backend/static/img/logo-arrera.webp #}
+      <img src="{% static 'img/logo-arrera.webp' %}" alt="Arrera Software">
+    </a>
+
+    {# Barre commune aux 3 sites (Blue OS · Arrera · Librairy) #}
+    <ul class="site-switch" aria-label="{% translate 'Sites Arrera' %}">
+      <li><a href="{{ BLUE_URL }}/{{ LANG }}/"{% if arrera_site == "blue" %} aria-current="page"{% endif %}>BlueOS</a></li>
+      <li><a href="{{ SITE_URL }}/{{ LANG }}/"{% if arrera_site == "main" %} aria-current="page"{% endif %}>Arrera</a></li>
+      <li><a href="{{ LIBRAIRY_URL }}/">{% translate "Librairie" %}</a></li>
+    </ul>
+
+    <button class="navbar__toggle" type="button" aria-expanded="false" aria-controls="navbar-links">
+      <span class="visually-hidden">{% translate "Menu" %}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+
+    <ul class="navbar__links" id="navbar-links">
+      {% block nav_links %}
+      {# Les pages n'existent pas encore : ces liens donneront des 404 en attendant. #}
+      <li><a href="/{{ LANG }}/logiciels/?type=assistant">{% translate "assistant" %}</a></li>
+      <li><a href="/{{ LANG }}/logiciels/?type=application">{% translate "application" %}</a></li>
+      <li><a href="/{{ LANG }}/logiciels/arrera-hub/">hub</a></li>
+      <li><a href="/{{ LANG }}/articles/">{% translate "articles" %}</a></li>
+      <li><a href="/{{ LANG }}/contact/">{% translate "contact" %}</a></li>
+      <li><a href="/{{ LANG }}/a-propos/">{% translate "à propos" %}</a></li>
+      {% endblock %}
+      {% for lang in other_languages %}
+      <li class="navbar__lang"><a href="{{ lang.url }}" hreflang="{{ lang.code }}" lang="{{ lang.code }}" title="{{ lang.name }}">{{ lang.code|upper }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+</header>

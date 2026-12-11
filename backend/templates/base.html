@@ -1,0 +1,36 @@
+{% load i18n static %}<!DOCTYPE html>
+{% get_current_language as LANG %}
+<html lang="{{ LANG }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Arrera Software{% endblock %}</title>
+  <meta name="description" content="{% block description %}{% translate "Une organisation française de développement de logiciels open-source." %}{% endblock %}">
+  <meta name="theme-color" content="#fafafb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
+  {# Logo de l'onglet : static/img/logo-arrera.webp (même fichier que dans la barre). #}
+  <link rel="icon" href="{% static 'img/logo-arrera.webp' %}" type="image/webp">
+  {% for lang in other_languages %}<link rel="alternate" hreflang="{{ lang.code }}" href="{{ request.scheme }}://{{ request.get_host }}{{ lang.url }}">{% endfor %}
+  <link rel="stylesheet" href="{% static 'css/arrera.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  {% block background %}
+  <canvas id="arrera-grid" class="bg-grid" aria-hidden="true"></canvas>
+  {% endblock %}
+
+  {% include "partials/navbar.html" %}
+
+  <main id="contenu">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <p>© {% now "Y" %} Arrera-Software | {% translate "Tous droits réservés." %}</p>
+  </footer>
+
+  <script src="{% static 'js/nav.js' %}" defer></script>
+  <script src="{% static 'js/grid.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
