@@ -1,0 +1,9 @@
+__pycache__/
+**/__pycache__/
+*.pyc
+.env
+.git/
+backend/staticfiles/
+backend/media/
+docs/*/site/
+node_modules/

@@ -1,0 +1,50 @@
+# Image Django, utilisée deux fois : site principal (ARRERA_SITE=main, port 8000)
+# et Blue OS (ARRERA_SITE=blue, port 8001).
+# Contexte de build : la racine du dépôt (voir compose.yaml).
+# Plus tard : une étape Node (build Vite des îlots React) s'ajoutera ici.
+
+# --- Étape 1 : docs MkDocs des logiciels et de Blue OS ---------------------- #
+FROM docker.io/library/python:3.14-slim AS docs
+
+ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+WORKDIR /build
+COPY docs/requirements.txt .
+RUN pip install -r requirements.txt
+COPY docs/ ./docs/
+RUN sh docs/build-docs.sh docs /out logiciels blueos
+
+# --- Étape 2 : application -------------------------------------------------- #
+FROM docker.io/library/python:3.14-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_ROOT_USER_ACTION=ignore
+
+# gettext : compilation des traductions (.po → .mo)
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gettext \
+    && rm -rf /var/lib/apt/lists/*
+
+# Utilisateur non-root. UID 1000 = même UID que l'utilisateur du VPS de dev,
+# ce qui permet de monter le code en dev (userns keep-id) sans souci de droits.
+RUN useradd --uid 1000 --create-home --shell /bin/bash arrera
+
+WORKDIR /app
+
+COPY backend/requirements.txt .
+RUN pip install -r requirements.txt
+
+COPY --from=docs /out /srv/docs
+COPY --chown=arrera:arrera backend/ .
+RUN chmod +x /app/entrypoint.sh \
+    && mkdir -p /app/staticfiles /srv/media \
+    && chown arrera:arrera /app/staticfiles /srv/media
+
+USER arrera
+
+EXPOSE 8000
+
+ENTRYPOINT ["/app/entrypoint.sh"]
+CMD ["gunicorn", "config.wsgi:application", "--config", "gunicorn.conf.py"]

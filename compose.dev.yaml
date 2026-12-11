@@ -1,0 +1,19 @@
+# Surcharge de dev (ajoutée automatiquement par ./arrera.sh quand ARRERA_ENV=dev).
+
+services:
+
+  site:
+    # Serveur de dev Django : recharge le code à chaque modification.
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+    # Le conteneur tourne avec ton UID : les fichiers créés (migrations…) t'appartiennent.
+    userns_mode: keep-id
+    volumes:
+      - ./backend:/app:z
+      - media:/srv/media
+
+  blue:
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+    userns_mode: keep-id
+    volumes:
+      - ./backend:/app:z
+      - media:/srv/media

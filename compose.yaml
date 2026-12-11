@@ -1,0 +1,99 @@
+# Arrera Software — conteneurs Podman (base commune dev + prod).
+#
+#   ./arrera.sh up   → en dev (ARRERA_ENV=dev dans .env), ajoute compose.dev.yaml
+#
+# Trois sites, trois ports, sans reverse proxy :
+#   8000 → site     : Django « main » + admin + /docs/ logiciels  (prod : arrera-software.fr)
+#   8001 → blue     : Django « blue » + /docs/ Blue OS            (prod : blue.arrera-software.fr)
+#   8002 → librairy : doc MkDocs statique                         (prod : librairy.arrera-software.fr)
+# En prod, NPM Plus (déjà sur le serveur, hors compose) pointe chaque domaine vers son port.
+
+name: arrera
+
+x-podman:
+  # Pas de pod : nécessaire pour « userns_mode: keep-id » en dev.
+  in_pod: false
+
+# Réglages communs aux deux conteneurs Django.
+x-django: &django
+  build:
+    context: .
+    dockerfile: backend/Containerfile
+  image: localhost/arrera-app:latest
+  restart: unless-stopped
+  env_file: .env
+  volumes:
+    - media:/srv/media
+  depends_on:
+    db:
+      condition: service_healthy
+  healthcheck:
+    # Appelle /healthz avec le Host public du site (sinon refusé par ALLOWED_HOSTS).
+    test:
+      - CMD
+      - python
+      - -c
+      - >-
+        import os, urllib.request, urllib.parse;
+        url = os.environ['SITE_URL' if os.environ['ARRERA_SITE'] == 'main' else 'BLUE_URL'];
+        host = urllib.parse.urlsplit(url).netloc;
+        urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/healthz', headers={'Host': host}), timeout=5)
+    interval: 30s
+    timeout: 10s
+    retries: 3
+    start_period: 30s
+
+services:
+
+  db:
+    image: docker.io/library/postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-arrera}
+      POSTGRES_USER: ${POSTGRES_USER:-arrera}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans .env}
+    volumes:
+      # PostgreSQL 18 : monter /var/lib/postgresql (et non plus …/data).
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  site:
+    <<: *django
+    environment:
+      ARRERA_SITE: main
+      POSTGRES_HOST: db
+      DJANGO_MEDIA_ROOT: /srv/media
+    ports:
+      # Prod : 127.0.0.1 (seul NPM Plus y accède) — Dev : 0.0.0.0 pour y accéder par l'IP du VPS.
+      - "${BIND_ADDR:-127.0.0.1}:8000:8000"
+
+  blue:
+    <<: *django
+    environment:
+      ARRERA_SITE: blue
+      POSTGRES_HOST: db
+      DJANGO_MEDIA_ROOT: /srv/media
+      # Les migrations sont lancées par « site » uniquement.
+      DJANGO_MIGRATE_ON_START: "0"
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:8001:8000"
+
+  librairy:
+    build:
+      context: .
+      dockerfile: deploy/librairy/Containerfile
+    image: localhost/arrera-librairy:latest
+    restart: unless-stopped
+    environment:
+      ROBOTS_TAG: ${ROBOTS_TAG:-}
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:8002:80"
+
+volumes:
+  db-data:
+  media:
