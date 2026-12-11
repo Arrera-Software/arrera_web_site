@@ -1,6 +1,16 @@
 # Refonte arrera-software.fr — TODO
 
-> Statut : cadrage terminé. **Squelette technique en place** (compose Podman + Django, sans les pages). Prochaine étape : maquettes.
+> Statut : cadrage terminé, squelette technique en place. **Accueils du site principal et de Blue OS codés** (v1, d'après tes maquettes), **doc Librairy réintégrée** avec la barre commune. Prochaine étape : déposer les images ci-dessous, puis la fiche logiciel.
+
+## Où déposer les images
+
+Pas besoin de toucher au code : il suffit de mettre les fichiers au bon endroit (recharger la page avec Ctrl+Shift+R).
+
+| Image | Dossier / fichier | Remarques |
+|---|---|---|
+| **Captures des bureaux Blue OS** (accueil Blue OS) | `backend/static/img/blueos/bureaux/` | Format 16:9, en `.webp`, `.png`, `.jpg` ou `.avif`. Ordre = nom du fichier, nom affiché = nom du fichier sans le numéro. Noms à utiliser : `1-Default.webp`, `2-Windows-Style.webp`, `3-NextStep-Style.webp` (→ « Default », « Windows Style », « NextStep Style »). Pas de limite de nombre. Détails dans `LISEZMOI.txt` du dossier. |
+| Logo Arrera (barre + icône d'onglet du site et de Blue OS) | `backend/static/img/logo-arrera.webp` | Déjà en place. |
+| Logo Arrera Librairy (barre de la doc Librairy) | `docs/librairy/docs/assets/logo.webp` | Déjà en place. Reconstruire la doc ensuite : `./arrera.sh docs`. |
 
 ## Décisions prises
 
@@ -105,16 +115,29 @@ Les 3 docs sont des **projets MkDocs indépendants** : chacun a son dossier, son
 
 **Matière première** (à rassembler avant de dessiner) :
 
-- [ ] Logos Arrera en bonne qualité, idéalement en SVG (logiciels et logo principal).
+- [ ] Logos Arrera en bonne qualité (logiciels et logo principal). Le **WebP** convient. Logo principal attendu dans `backend/static/img/logo-arrera.webp` (barre + icône d'onglet).
 - [ ] Visuels Blue OS : dépôts [`Arrera-Blue/asset`](https://github.com/Arrera-Blue/asset) (`svg/`, `icone/`, `baniere/`, `wallpaper/`), [`arrera-branding`](https://github.com/Arrera-Blue/arrera-branding) (dossier `editions/`) et [`arrera-wallpapers`](https://github.com/Arrera-Blue/arrera-wallpapers).
 - [ ] Vrais textes du site actuel (présentations des logiciels, accroches), pour que les maquettes soient remplies de contenu réel et pas de faux texte.
 
 **Maquettes nécessaires** (elles fixent le style, le reste en découle) :
 
-- [ ] **Design system** : palette claire et sombre (couleur d'accent Arrera), typographie, rayons, ombres, boutons (« pill » M3 Expressive), cartes, barre de navigation (dont la **barre commune Arrera · Blue OS · Librairy** et le **sélecteur FR/EN**), pied de page, badges de version.
-- [ ] **Accueil** : hero, mise en avant de Blue OS et des assistants, derniers articles.
+- [ ] **Design system** (en cours, directement en code dans `backend/static/css/arrera.css`) :
+  - [x] palette claire et sombre, qui suit le thème de l'ordinateur ; accent bleu `#0a4bf2` ;
+  - [x] typographie (polices système : Adwaita Sans, Inter, SF Pro…), rayons, courbes d'animation M3 ;
+  - [x] barre de navigation **noire dans les deux thèmes**, fine, avec la **barre commune BlueOS · Arrera · Librairie** et le **sélecteur FR/EN** ; menu repliable sur mobile ;
+  - [x] boutons **M3 Expressive** (groupe de boutons : plein, tonal, contour ; morphing de forme ; bouton principal au bleu animé). Le style « Apple » a été essayé puis écarté ;
+  - [x] **grille d'arrière-plan** reprise du site actuel, mais **destructible à la souris** (canvas, `static/js/grid.js`), qui se répare après 5 s ;
+  - [x] pied de page ;
+  - [ ] cartes, badges de version, ombres.
+- [ ] **Accueil** :
+  - [x] v1 d'après ta maquette : barre, hero (rectangle transparent, la grille passe au travers), 4 boutons (Télécharger BlueOS, Télécharger Hub, Assistants, Applications) ;
+  - [ ] mise en avant de Blue OS et des assistants, derniers articles ;
+  - [ ] vraies accroches (les textes actuels sont provisoires).
 - [ ] **Fiche logiciel** : bouton de téléchargement qui détecte l'OS, autres plateformes, captures, notes de version.
-- [ ] **Accueil Blue OS** : grand visuel, présentation des 4 éditions.
+- [ ] **Accueil Blue OS** :
+  - [x] v1 d'après ta maquette : barre avec menu déroulant « éditions », hero, captures des bureaux, gros bouton « Télécharger » ;
+  - [x] captures : il suffit de déposer les images dans `backend/static/img/blueos/bureaux/` (voir `LISEZMOI.txt`), clic pour agrandir ;
+  - [ ] déposer les vraies captures ; éditions du menu à brancher sur le modèle `Edition` (écrites en dur pour l'instant).
 - [ ] **Téléchargement Blue OS** : choix de l'édition et de l'architecture, checksum, prérequis.
 - [ ] **Article** : mise en page de lecture (largeur de texte, code, images).
 - [ ] Version **mobile** des pages ci-dessus.
@@ -151,7 +174,7 @@ Les 3 docs sont des **projets MkDocs indépendants** : chacun a son dossier, son
 - [x] Fichiers statiques (CSS/JS) et docs MkDocs servis par Django avec **WhiteNoise**.
 - [x] Adresses **paramétrées par variables d'environnement** (`SITE_URL`, `BLUE_URL`, `LIBRAIRY_URL`, `STORAGE_URL`), lues par Django et injectées dans les builds MkDocs (liens de la barre commune).
 - [x] Modèles `.env.dev.example` et `.env.prod.example` (à copier en `.env`). En dev : `DEBUG=True` et pas d'indexation (`X-Robots-Tag: noindex`), au cas où le VPS serait accessible depuis Internet.
-- [ ] Ouvrir les ports 8000 à 8002 dans le pare-feu du VPS de dev (`firewalld`), ou passer par un tunnel SSH.
+- [x] Accès au VPS de dev par **Tailscale** : les ports 8000 à 8002 sont liés à l'IP Tailscale (`BIND_ADDR` dans `.env`), rien n'est ouvert sur Internet.
 - [ ] Production : unités **Quadlet** (systemd) sur AlmaLinux.
 
 ### Fonctionnement en prod
@@ -182,7 +205,7 @@ storage.arrera-software.fr  (autre VPS, inchangé) ◄── lu par Django pour 
 
 - [x] Projet Django 6.1.4 : un seul `settings.py` piloté par `.env` (dev/prod), apps vides `core`, `software`, `blueos`, `blog`, `contact`.
 - [x] Routage par hôte : `urls_site.py` et `urls_blue.py`, plus un helper pour construire des liens absolus d'un site à l'autre.
-- [ ] **Traductions FR/EN** :
+- [ ] **Traductions FR/EN** (en place pour l'accueil : `locale/en/`, `i18n_patterns`, `hreflang`, lien FR/EN qui garde la page courante) :
   - interface traduite avec l'i18n de Django (fichiers `.po`), URLs préfixées `/fr/` et `/en/` (`i18n_patterns`) ;
   - langue détectée à la première visite depuis le navigateur, puis mémorisée ;
   - contenus en base (articles, fiches logiciels, éditions Blue OS) traduisibles avec `django-modeltranslation` (un champ par langue dans l'admin) ;
@@ -252,20 +275,21 @@ storage.arrera-software.fr  (autre VPS, inchangé) ◄── lu par Django pour 
 ## Phase 4 — Front (templates + îlots React)
 
 - [ ] Intégration de Vite dans Django (`django-vite`).
-- [ ] Design system en CSS (variables, thème clair/sombre selon `prefers-color-scheme`). Un fichier de jetons (couleurs, polices, rayons) partagé avec le thème MkDocs.
-- [ ] **Navigation entre les sites** : une barre commune en haut de toutes les pages (site, Blue OS, les 3 docs), sur le principe de getfedora.org et de la barre globale d'Apple. Elle propose **Arrera Software · Blue OS · Librairy**, avec le site actif mis en évidence, et le **sélecteur FR/EN**.
+- [x] Design system en CSS (variables, thème clair/sombre selon `prefers-color-scheme`) : un seul fichier, `backend/static/css/arrera.css`, en CSS pur.
+- [ ] Partager les jetons (couleurs, polices, rayons) avec le thème MkDocs.
+- [ ] **Navigation entre les sites** (faite côté Django dans `templates/partials/navbar.html` ; reste à la mettre dans les 3 docs MkDocs) : une barre commune en haut de toutes les pages (site, Blue OS, les 3 docs), sur le principe de getfedora.org et de la barre globale d'Apple. Elle propose **Arrera Software · Blue OS · Librairy**, avec le site actif mis en évidence, et le **sélecteur FR/EN**.
   - Liens construits à partir de `SITE_URL`, `BLUE_URL` et `LIBRAIRY_URL`, donc justes en dev (ports) comme en prod (domaines).
   - En changeant de site, on garde la langue choisie.
   - Liens contextuels en plus : encart Blue OS sur l'accueil, « Documentation » sur les fiches logiciels, « Télécharger les logiciels Arrera » sur Blue OS.
-- [ ] Templates : base, accueil, catalogue, fiche logiciel, accueil Blue OS, éditions, téléchargement Blue OS, articles, contact, pages simples.
-- [ ] Îlots React prévus :
+- [ ] Templates (faits : `base`, `accueil`) : catalogue, fiche logiciel, accueil Blue OS, éditions, téléchargement Blue OS, articles, contact, pages simples.
+- [ ] Îlots React prévus (React seulement là où l'interface a un état ; l'accueil n'en a pas besoin, sa grille et son menu sont en JavaScript pur) :
   - bouton de téléchargement qui détecte l'OS (logiciels) ;
   - sélecteur édition × architecture qui détecte ARM ou x86, avec copie du SHA256 (Blue OS) ;
   - galerie et carrousel de captures ;
   - recherche et filtres (logiciels, articles) ;
-  - bascule du thème ;
+  - ~~bascule du thème~~ : pas pour l'instant, le thème suit celui de l'ordinateur ;
   - formulaire de contact (widget ALTCHA, validation en direct).
-- [ ] Animations « expressives » discrètes (respect de `prefers-reduced-motion`).
+- [ ] Animations « expressives » discrètes (respect de `prefers-reduced-motion`). Faites sur l'accueil : grille, boutons, titre.
 - [ ] Accessibilité (contraste, clavier) et performance (images `.webp`/`.avif`, lazy loading).
 
 ## Phase 5 — Back office
@@ -279,16 +303,21 @@ storage.arrera-software.fr  (autre VPS, inchangé) ◄── lu par Django pour 
 
 ## Phase 6 — Documentation (3 projets MkDocs)
 
-- [ ] **Thème commun** (`docs/theme/`) : surcharge de Material for MkDocs (`overrides/main.html`) avec la barre commune, les couleurs, les polices et le logo. Les 3 projets l'utilisent.
+- [x] **Thème commun** (`docs/theme/`) : surcharge de Material for MkDocs (`overrides/main.html`) avec la barre commune, la grille, les couleurs, les polices et le logo.
+  - Une seule source : `backend/static/css/arrera-commun.css`, `js/grid.js` et `img/logo-arrera.webp` sont copiés dans le thème au build (`build-docs.sh`).
+  - Liens de la barre : marqueurs `__ARRERA_…_URL__` remplacés au moment de servir la page (nginx `sub_filter` pour Librairy). La même image marche en dev et en prod.
+  - [ ] Pour les docs servies par Django (logiciels, Blue OS) : trouver l'équivalent du `sub_filter` (WhiteNoise ne réécrit pas les fichiers).
+- [ ] Material for MkDocs arrive en fin de vie le 5 mai 2027 : prévoir la migration vers son successeur avant cette date.
 - [ ] **Traduction FR/EN** : plugin **`mkdocs-static-i18n`** pour les 3 projets. Un fichier par langue (`page.fr.md` / `page.en.md`), un sélecteur de langue dans l'en-tête, une recherche par langue.
-- [ ] **Librairy** (`docs/librairy/`) : réintégrer [`Arrera-Software/librairy-website`](https://github.com/Arrera-Software/librairy-website).
+- [x] **Librairy** (`docs/librairy/`) : réintégrer [`Arrera-Software/librairy-website`](https://github.com/Arrera-Software/librairy-website).
   - État actuel : Material for MkDocs (palette indigo), 4 pages (`index`, `arreratk`, `arreraqt`, `pycozmo`), `Containerfile` Python 3.14 → Nginx (déjà dans l'esprit du projet).
-  - Import avec `git subtree`, pour **garder l'historique** du dépôt.
-  - Bilinguisme : aujourd'hui l'accueil empile FR puis EN sur la même page, et les pages de lib sont en anglais seulement. Il faut séparer en `index.fr.md` / `index.en.md` et traduire les pages de lib en FR, ou laisser le repli sur l'anglais.
-  - Corriger l'encart `> [!IMPORTANT]` d'`arreratk.md` : c'est la syntaxe GitHub, que MkDocs n'affiche pas comme une alerte. Le remplacer par `!!! warning` (extension `admonition`).
-  - Harmoniser le nom de Pycozmo : `new_Pycozmo` dans le menu, `nexo_Pycozmo` sur l'accueil.
-  - `mkdocstrings` est installé mais pas utilisé : soit on le retire, soit on s'en sert pour générer l'API depuis les docstrings.
-  - Supprimer `index.php` (ancienne page « En cours de développement »), le `Dockerfile` et `compile.sh` : le build passe dans [deploy/librairy/Containerfile](deploy/librairy/Containerfile).
+  - Importé par **simple copie** des fichiers (l'historique reste dans l'ancien dépôt).
+  - [ ] Bilinguisme : aujourd'hui l'accueil empile FR puis EN sur la même page, et les pages de lib sont en anglais seulement. Il faut séparer en `index.fr.md` / `index.en.md` et traduire les pages de lib en FR, ou laisser le repli sur l'anglais.
+  - [x] Corriger l'encart `> [!IMPORTANT]` d'`arreratk.md` : c'est la syntaxe GitHub, que MkDocs n'affiche pas comme une alerte. Le remplacer par `!!! warning` (extension `admonition`).
+  - [x] Harmoniser le nom de Pycozmo : « Nexo PyCozmo » partout (comme le titre de la page).
+  - [x] `mkdocstrings` n'est pas repris (il n'était pas utilisé) : soit on le retire, soit on s'en sert pour générer l'API depuis les docstrings.
+  - [x] Non repris : `index.php` (ancienne page « En cours de développement »), le `Dockerfile` et `compile.sh` : le build passe dans [deploy/librairy/Containerfile](deploy/librairy/Containerfile).
+  - [x] Sommaire d'Arrera Qt réparé (ancres au format GitHub) et lien vers un fichier source du dépôt Qt retiré.
   - Les URLs actuelles (`/arreratk/`, `/arreraqt/`, `/pycozmo/`) restent valides en français. Si le préfixe de langue change, prévoir des redirections.
 - [ ] **Doc des logiciels** (`docs/logiciels/`) : SIX, Ryley, Copilote, puis Hub, Interface et Arrera Markdown. Reprendre le contenu actuel de `/docSix`, `/docRyley` et `/docCopilote` et le passer en Markdown.
 - [ ] **Doc Blue OS** (`docs/blueos/`) : installation (clé USB, vérification du SHA256), différences entre éditions, premiers pas.

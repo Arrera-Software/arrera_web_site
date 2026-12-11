@@ -17,6 +17,8 @@ frontend/dist/
 
 # MkDocs
 docs/*/site/
+# Copié depuis backend/static au build (docs/build-docs.sh)
+docs/theme/overrides/assets/arrera-commun/
 
 # Éditeurs
 .vscode/

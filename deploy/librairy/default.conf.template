@@ -6,6 +6,13 @@ server {
     root /usr/share/nginx/html;
     add_header X-Robots-Tag "${ROBOTS_TAG}" always;
 
+    # Liens de la barre commune : remplacés à la volée selon .env (dev : ports, prod : domaines).
+    sub_filter_types text/html;
+    sub_filter_once off;
+    sub_filter '__ARRERA_SITE_URL__' '${SITE_URL}';
+    sub_filter '__ARRERA_BLUE_URL__' '${BLUE_URL}';
+    sub_filter '__ARRERA_LIBRAIRY_URL__' '${LIBRAIRY_URL}';
+
     location / {
         try_files $uri $uri/ =404;
     }

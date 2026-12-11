@@ -1,104 +1,10 @@
 /*
- * Arrera — feuille de style commune (site principal, et plus tard Blue OS).
+ * Arrera — pages Django (site principal, et plus tard Blue OS).
+ * Les jetons de design et la barre commune sont dans arrera-commun.css,
+ * chargé avant ce fichier.
  * Mélange Apple (sobriété, typo), M3 Expressive (pilules, morphing de forme,
  * courbes « emphasized ») et GTK4/Libadwaita (couleurs, rayons généreux).
  */
-
-/* ------------------------------------------------------------------ */
-/* Jetons de design                                                    */
-/* ------------------------------------------------------------------ */
-:root {
-  color-scheme: light dark;
-
-  --bg: #fafafb;
-  --fg: #1d1d1f;
-  --fg-muted: #6e6e73;
-
-  --accent: #0a4bf2;
-  --accent-hover: #0039d1;
-  --on-accent: #fff;
-
-  --accent-text: #0a4bf2;
-
-  --grid-line: rgba(0, 0, 0, 0.075);
-  --grid-debris: rgba(10, 75, 242, 0.55);
-
-  /* Barre : noire dans les deux thèmes */
-  --nav-bg: rgba(0, 0, 0, 0.88);
-  --nav-fg: #f5f5f7;
-  --nav-border: rgba(255, 255, 255, 0.08);
-  --nav-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
-  --switch-bg: rgba(255, 255, 255, 0.14);
-  --switch-hover: rgba(255, 255, 255, 0.1);
-  --switch-active: rgba(255, 255, 255, 0.3);
-  --switch-active-shadow: none;
-
-  /* Hero : rectangle transparent, la grille passe au travers */
-  --hero-border: rgba(0, 0, 0, 0.12);
-  --hero-title: linear-gradient(45deg, #1d1d1f, #6e6e73);
-  --hero-glow-from: rgba(10, 75, 242, 0.04);
-  --hero-glow-to: rgba(10, 75, 242, 0.16);
-
-  --radius-xl: 48px;
-  --radius-lg: 24px;
-  --radius-pill: 999px;
-
-  --font: "Adwaita Sans", "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont,
-    "Segoe UI", "Cantarell", system-ui, sans-serif;
-
-  /* Courbes M3 : emphasized + ressort expressif */
-  --ease-emph: cubic-bezier(0.2, 0, 0, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  --content-width: 1100px;
-
-  /* Boutons M3 Expressive */
-  --m3-primary: var(--accent);
-  --m3-on-primary: var(--on-accent);
-  --m3-container: #dce4ff;
-  --m3-on-container: #00227a;
-  --m3-outline: rgba(10, 30, 90, 0.28);
-  --m3-on-surface: #1a1c24;
-  --m3-surface: rgba(250, 250, 251, 0.7);
-  /* Ressort « spatial rapide » M3 Expressive (léger dépassement) */
-  --m3-spring: cubic-bezier(0.42, 1.67, 0.21, 0.9);
-  --m3-effects: cubic-bezier(0.31, 0.94, 0.34, 1);
-
-  /* Hauteur des boutons. La pilule = moitié de la hauteur, en vraie valeur
-     (pas 999px) : sinon le ressort, qui dépasse sa cible, fait passer le rayon
-     sous zéro et le bouton devient un rectangle le temps de l'animation. */
-  --m3-height: 64px;
-  --m3-pill: calc(var(--m3-height) / 2);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121214;
-    --fg: #f5f5f7;
-    --fg-muted: #a1a1a6;
-    --accent: #2a5cff;
-    --accent-hover: #4a75ff;
-    --accent-text: #9db5ff;
-
-    --grid-line: rgba(255, 255, 255, 0.07);
-    --grid-debris: rgba(90, 130, 255, 0.6);
-
-    --nav-border: rgba(255, 255, 255, 0.1);
-    --nav-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
-
-    --hero-border: rgba(255, 255, 255, 0.14);
-    --hero-title: linear-gradient(45deg, #fff, #9d9da3);
-    --hero-glow-from: rgba(255, 255, 255, 0.08);
-    --hero-glow-to: rgba(255, 255, 255, 0.35);
-
-    /* Boutons M3 Expressive */
-    --m3-container: #23336b;
-    --m3-on-container: #dce4ff;
-    --m3-outline: rgba(200, 212, 255, 0.32);
-    --m3-on-surface: #e4e6f0;
-    --m3-surface: rgba(18, 18, 20, 0.6);
-  }
-}
 
 /* ------------------------------------------------------------------ */
 /* Base                                                                */
@@ -115,6 +21,7 @@ body {
   font-family: var(--font);
   color: var(--fg);
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 img { max-width: 100%; display: block; }
@@ -126,153 +33,7 @@ a { color: inherit; }
   outline-offset: 3px;
 }
 
-.visually-hidden {
-  position: absolute !important;
-  width: 1px; height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-/* Grille d'arrière-plan (static/js/grid.js) */
-.bg-grid {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
-}
-
 .site-header, main, .site-footer { position: relative; z-index: 1; }
-
-/* ------------------------------------------------------------------ */
-/* Barre de navigation                                                 */
-/* ------------------------------------------------------------------ */
-.site-header {
-  position: sticky;
-  top: 0;
-  padding: 16px 24px 0;
-  z-index: 10;
-}
-
-.navbar {
-  max-width: 1700px;
-  margin: 0 auto;
-  min-height: 60px;
-  padding: 8px 12px 8px 24px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  background: var(--nav-bg);
-  color: var(--nav-fg);
-  border: 1px solid var(--nav-border);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--nav-shadow);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-  transition: background-color 0.3s var(--ease-emph), color 0.3s var(--ease-emph);
-}
-
-.navbar__logo { flex: none; border-radius: 8px; }
-.navbar__logo img { height: 34px; width: auto; }
-
-/* Sélecteur de site : Blue OS · Arrera · Librairy */
-.site-switch {
-  display: flex;
-  padding: 0;
-  margin: 0;
-  padding: 3px;
-  list-style: none;
-  background: var(--switch-bg);
-  border-radius: var(--radius-pill);
-}
-
-.site-switch a {
-  display: block;
-  padding: 8px 16px;
-  font-size: 1rem;
-  line-height: 1;
-  text-decoration: none;
-  border-radius: var(--radius-pill);
-  transition: background-color 0.25s var(--ease-emph), transform 0.35s var(--ease-spring);
-}
-
-.site-switch a:hover { background: var(--switch-hover); }
-.site-switch a:active { transform: scale(0.95); }
-.site-switch a[aria-current] {
-  background: var(--switch-active);
-  box-shadow: var(--switch-active-shadow);
-  padding-inline: 24px;
-}
-
-/* Liens de section */
-.navbar__links {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin: 0 0 0 auto;
-  padding: 0;
-  list-style: none;
-}
-
-.navbar__links a {
-  display: block;
-  padding: 8px 12px;
-  font-size: 1.05rem;
-  text-decoration: none;
-  border-radius: var(--radius-pill);
-  transition: background-color 0.25s var(--ease-emph);
-}
-
-.navbar__links a:hover { background: var(--switch-hover); }
-.navbar__links a[aria-current] { background: var(--switch-active); }
-
-.navbar__lang a {
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  border: 1px solid var(--nav-border);
-  padding: 6px 10px;
-  margin-left: 8px;
-}
-
-/* Bouton menu (mobile) */
-.navbar__toggle {
-  display: none;
-  margin-left: auto;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--switch-bg);
-  color: inherit;
-  cursor: pointer;
-}
-
-.navbar__toggle svg { width: 20px; height: 20px; }
-
-@media (max-width: 1200px) {
-  .navbar { flex-wrap: wrap; border-radius: 28px; min-height: 0; padding: 8px 10px 8px 18px; }
-  .navbar__toggle { display: grid; place-items: center; }
-  .navbar__links {
-    display: none;
-    flex-basis: 100%;
-    flex-direction: column;
-    align-items: stretch;
-    margin: 4px 0 6px;
-  }
-  .navbar.is-open .navbar__links { display: flex; }
-  .navbar__links a { padding: 12px 18px; }
-  .navbar__lang a { margin: 6px 0 0; text-align: center; }
-}
-
-@media (max-width: 560px) {
-  .site-header { padding: 10px 10px 0; }
-  .navbar__logo img { height: 28px; }
-  .site-switch a { padding: 7px 10px; font-size: 0.9rem; }
-  .site-switch a[aria-current] { padding-inline: 12px; }
-}
 
 /* ------------------------------------------------------------------ */
 /* Contenu                                                             */
@@ -446,14 +207,190 @@ main {
 }
 
 /* ------------------------------------------------------------------ */
+/* Blue OS — accueil                                                    */
+/* ------------------------------------------------------------------ */
+/* Hero plus bas, titre sans majuscules forcées */
+.hero--compact { min-height: 200px; padding-block: 40px; }
+.hero__title--plain { text-transform: none; }
+
+/* Captures des bureaux : plus larges que le reste du contenu */
+.desktops {
+  width: min(1540px, calc(100vw - 48px));
+  margin: 56px 0 0 50%;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 48px;
+}
+
+.desktop { margin: 0; }
+
+.desktop__frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--hero-border);
+  border-radius: 24px;
+  background: var(--bg);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+  cursor: zoom-in;
+  transition:
+    transform 0.5s var(--m3-spring),
+    border-radius 0.4s var(--m3-spring),
+    box-shadow 0.3s var(--ease-emph);
+}
+
+.desktop__frame img { width: 100%; height: 100%; object-fit: cover; }
+
+button.desktop__frame:hover {
+  transform: translateY(-6px) scale(1.015);
+  border-radius: 32px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.2);
+}
+
+button.desktop__frame:active { transform: scale(0.98); border-radius: 18px; }
+
+/* Cadre vide, tant que les captures ne sont pas déposées */
+.desktop__frame--empty {
+  display: grid;
+  place-items: center;
+  color: var(--fg-muted);
+  border: 2px dashed var(--hero-border);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  box-shadow: none;
+  cursor: default;
+}
+
+.desktop figcaption {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+/* Bouton « Télécharger » : même bouton M3 que sur l'accueil Arrera.
+   Seul (pas dans un groupe), il s'élargit au survol par sa largeur de base. */
+.blue-download {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+.blue-download .m3-btn {
+  flex: 0 0 280px;
+  transition:
+    flex-basis 0.5s var(--m3-spring),
+    border-radius 0.35s var(--m3-spring),
+    background-color 0.2s var(--m3-effects),
+    color 0.2s var(--m3-effects);
+}
+
+.blue-download .m3-btn:hover { flex-grow: 0; flex-basis: 340px; }
+
+@media (max-width: 520px) {
+  .blue-download .m3-btn,
+  .blue-download .m3-btn:hover { flex-basis: 100%; }
+}
+
+/*
+ * Page qui tient dans la hauteur de l'écran (accueil Blue OS) : espacements
+ * resserrés, et captures dont la largeur dépend de la hauteur disponible.
+ * --fit-fixed = tout ce qui n'est pas une image (barre, hero, légendes,
+ * bouton, marges, pied de page). Sur écran très bas, la page défile.
+ */
+main.page-fit { padding-top: 40px; padding-bottom: 24px; }
+
+@media (min-width: 900px) {
+  .page-fit .desktops {
+    --fit-fixed: 612px;
+    grid-template-columns: repeat(3, 1fr);
+    width: min(
+      1540px,
+      calc(100vw - 48px),
+      max(760px, calc((100dvh - var(--fit-fixed)) * 16 / 9 * 3 + 96px))
+    );
+  }
+}
+
+/* Visionneuse des captures */
+.lightbox {
+  max-width: min(1600px, 94vw);
+  max-height: 92vh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.lightbox::backdrop {
+  background: rgba(0, 0, 0, 0.78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.lightbox[open] { animation: lightbox-in 0.45s var(--m3-spring); }
+
+@keyframes lightbox-in {
+  from { opacity: 0; transform: scale(0.92); }
+}
+
+.lightbox__image {
+  max-width: 100%;
+  max-height: 84vh;
+  margin: 0 auto;
+  border-radius: 20px;
+}
+
+.lightbox__caption {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 1.1rem;
+  color: #f5f5f7;
+}
+
+.lightbox__close {
+  position: absolute;
+  top: -18px;
+  right: -18px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #f5f5f7;
+  background: rgba(0, 0, 0, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.lightbox__close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+@media (max-width: 600px) {
+  .desktops { gap: 32px; margin-top: 56px; }
+  .lightbox__close { top: 8px; right: 8px; }
+}
+
+/* ------------------------------------------------------------------ */
 /* Pied de page                                                        */
 /* ------------------------------------------------------------------ */
 .site-footer {
-  padding: 24px;
+  padding: 20px 24px;
   text-align: center;
   font-size: 0.85rem;
   color: var(--fg-muted);
 }
+
+.site-footer p { margin: 0; }
 
 /* ------------------------------------------------------------------ */
 /* Mouvement réduit                                                    */

@@ -91,6 +91,10 @@ services:
     restart: unless-stopped
     environment:
       ROBOTS_TAG: ${ROBOTS_TAG:-}
+      # Liens de la barre commune (voir deploy/librairy/default.conf.template)
+      SITE_URL: ${SITE_URL:?SITE_URL manquant dans .env}
+      BLUE_URL: ${BLUE_URL:?BLUE_URL manquant dans .env}
+      LIBRAIRY_URL: ${LIBRAIRY_URL:?LIBRAIRY_URL manquant dans .env}
     ports:
       - "${BIND_ADDR:-127.0.0.1}:8002:80"
 

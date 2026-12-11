@@ -6,6 +6,7 @@ from django.urls import include, path, re_path
 from django.views.generic import RedirectView
 from django.views.static import serve
 
+from apps.blueos import views as blueos
 from apps.core import views as core
 
 urlpatterns = [
@@ -19,6 +20,6 @@ urlpatterns = [
 ]
 
 urlpatterns += i18n_patterns(
-    path("", core.placeholder, name="home"),
+    path("", blueos.home, name="home"),
     prefix_default_language=True,
 )

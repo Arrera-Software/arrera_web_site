@@ -1,0 +1,61 @@
+# Arrera Librairy (librairy.arrera-software.fr, port 8002 en dev).
+# Contenu repris du dépôt Arrera-Software/librairy-website, habillé avec le thème commun Arrera.
+site_name: Arrera Librairy
+
+theme:
+  name: material
+  custom_dir: ../theme/overrides   # barre commune Arrera + grille + couleurs
+  language: fr
+  font: false                      # polices système, pas de Google Fonts
+  logo: assets/logo.webp
+  favicon: assets/logo.webp
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Passer au mode sombre
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Passer au mode clair
+  features:
+    - content.code.copy
+    - search.highlight
+
+extra:
+  arrera_site: librairy            # site actif dans la barre commune
+
+nav:
+  - Accueil: index.md
+  - ArreraTk: arreratk.md
+  - ArreraQT: arreraqt.md
+  - Nexo PyCozmo: pycozmo.md
+
+plugins:
+  - search:
+      lang: [fr, en]
+
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - admonition
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - toc:
+      permalink: true
+      # Ancres au format GitHub (accents gardés) : les sommaires écrits à la main marchent.
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+
+extra_css:
+  - stylesheets/extra.css

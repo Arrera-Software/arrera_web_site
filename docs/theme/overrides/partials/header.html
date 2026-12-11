@@ -1,0 +1,49 @@
+{#-
+  En-tête unique des docs Arrera : la barre commune noire remplace l'en-tête
+  de Material for MkDocs et en reprend les outils (menu mobile, thème, recherche).
+  Garder la barre en phase avec backend/templates/partials/navbar.html (mêmes classes).
+
+  - Logo : celui du projet de doc (theme.logo dans mkdocs.yml), lien vers l'accueil de la doc.
+  - Site actif : extra.arrera_site dans mkdocs.yml (main, blue ou librairy).
+  - Les __ARRERA_…_URL__ sont remplacés au moment de servir la page
+    (nginx sub_filter pour Librairy) : la même image marche en dev et en prod.
+  - data-md-component="header" est obligatoire : le JavaScript de Material s'en sert.
+-#}
+{% set active = config.extra.arrera_site %}
+<header class="site-header" data-md-component="header">
+  <nav class="navbar" aria-label="{{ lang.t('header') }}">
+    <label class="md-header__button md-icon navbar__drawer" for="__drawer" title="Menu">
+      {% set icon = config.theme.icon.menu or "material/menu" %}
+      {% include ".icons/" ~ icon ~ ".svg" %}
+    </label>
+
+    <a class="navbar__logo" href="{{ config.extra.homepage | d(nav.homepage.url, true) | url }}" title="{{ config.site_name | e }}" aria-label="{{ config.site_name | e }}" data-md-component="logo">
+      {% include "partials/logo.html" %}
+    </a>
+
+    <ul class="site-switch" aria-label="Sites Arrera">
+      <li><a href="__ARRERA_BLUE_URL__/"{% if active == "blue" %} aria-current="page"{% endif %}>BlueOS</a></li>
+      <li><a href="__ARRERA_SITE_URL__/"{% if active == "main" %} aria-current="page"{% endif %}>Arrera</a></li>
+      <li><a href="__ARRERA_LIBRAIRY_URL__/"{% if active == "librairy" %} aria-current="page"{% endif %}>Librairie</a></li>
+    </ul>
+
+    <div class="navbar__tools">
+      {% if config.theme.palette and not config.theme.palette is mapping %}
+        {% include "partials/palette.html" %}
+      {% endif %}
+      {% if not config.theme.palette is mapping %}
+        {% include "partials/javascripts/palette.html" %}
+      {% endif %}
+      {% if "material/search" in config.plugins %}
+        {% set search = config.plugins["material/search"] | attr("config") %}
+        {% if search.enabled %}
+          <label class="md-header__button md-icon" for="__search" title="{{ lang.t('search.placeholder') }}">
+            {% set icon = config.theme.icon.search or "material/magnify" %}
+            {% include ".icons/" ~ icon ~ ".svg" %}
+          </label>
+          {% include "partials/search.html" %}
+        {% endif %}
+      {% endif %}
+    </div>
+  </nav>
+</header>

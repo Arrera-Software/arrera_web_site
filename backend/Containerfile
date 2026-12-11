@@ -11,6 +11,8 @@ WORKDIR /build
 COPY docs/requirements.txt .
 RUN pip install -r requirements.txt
 COPY docs/ ./docs/
+# Barre commune, grille et logo (copiés dans le thème par build-docs.sh)
+COPY backend/static/ ./backend/static/
 RUN sh docs/build-docs.sh docs /out logiciels blueos
 
 # --- Étape 2 : application -------------------------------------------------- #

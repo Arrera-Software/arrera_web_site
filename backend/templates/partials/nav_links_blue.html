@@ -1,0 +1,18 @@
+{% load i18n %}{# Liens de la barre — blue.arrera-software.fr. Les pages n'existent pas encore (404 en attendant). #}
+<li><a href="/{{ LANG }}/applications/">{% translate "application" %}</a></li>
+<li class="navbar__dropdown">
+  <button type="button" aria-expanded="false" aria-controls="menu-editions">
+    {% translate "éditions" %}
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+  {# Éditions écrites en dur pour l'instant ; elles viendront du modèle Edition (admin). #}
+  <ul class="navbar__submenu" id="menu-editions">
+    <li><a href="/{{ LANG }}/editions/home/">Home</a></li>
+    <li><a href="/{{ LANG }}/editions/school/">{% translate "Éducation" %}</a></li>
+    <li><a href="/{{ LANG }}/editions/enterprise/">{% translate "Entreprise" %}</a></li>
+    <li><a href="/{{ LANG }}/editions/server/">{% translate "Serveur" %}</a></li>
+    <li class="navbar__submenu-all"><a href="/{{ LANG }}/editions/">{% translate "Comparer les éditions" %}</a></li>
+  </ul>
+</li>
+<li><a href="/docs/">{% translate "documentation" %}</a></li>
+<li><a href="/{{ LANG }}/telecharger/">{% translate "télécharger" %}</a></li>

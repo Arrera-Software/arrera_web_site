@@ -11,6 +11,7 @@
   {# Logo de l'onglet : static/img/logo-arrera.webp (même fichier que dans la barre). #}
   <link rel="icon" href="{% static 'img/logo-arrera.webp' %}" type="image/webp">
   {% for lang in other_languages %}<link rel="alternate" hreflang="{{ lang.code }}" href="{{ request.scheme }}://{{ request.get_host }}{{ lang.url }}">{% endfor %}
+  <link rel="stylesheet" href="{% static 'css/arrera-commun.css' %}">
   <link rel="stylesheet" href="{% static 'css/arrera.css' %}">
   {% block head %}{% endblock %}
 </head>
@@ -21,7 +22,7 @@
 
   {% include "partials/navbar.html" %}
 
-  <main id="contenu">
+  <main id="contenu" class="{% block main_class %}{% endblock %}">
     {% block content %}{% endblock %}
   </main>
 

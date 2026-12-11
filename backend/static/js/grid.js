@@ -275,6 +275,8 @@
   window.addEventListener("blur", release);
   window.addEventListener("resize", resize);
   darkScheme.addEventListener("change", readColors);
+  // Docs MkDocs : le bouton clair/sombre de Material change un attribut de <body>.
+  new MutationObserver(readColors).observe(document.body, { attributes: true });
 
   readColors();
   resize();

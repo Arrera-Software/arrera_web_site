@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 15:30+0100\n"
+"POT-Creation-Date: 2026-12-11 16:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -29,33 +29,122 @@ msgstr ""
 msgid "Une organisation française de développement de logiciels open-source."
 msgstr "A French organization developing open-source software."
 
-#: templates/base.html:29
+#: templates/base.html:30
 msgid "Tous droits réservés."
 msgstr "All rights reserved."
+
+#: templates/blueos/home.html:4
+msgid ""
+"Blue OS, le système d'exploitation d'Arrera : l'informatique libre, "
+"française et intelligente."
+msgstr "Blue OS, Arrera's operating system: free, French and smart computing."
+
+#: templates/blueos/home.html:10
+msgid "L'informatique libre, française et intelligente."
+msgstr "Free, French and smart computing."
+
+#: templates/blueos/home.html:15
+msgid "Les bureaux de Blue OS"
+msgstr "Blue OS desktops"
+
+#: templates/blueos/home.html:20
+#, python-format
+msgid "Agrandir : bureau %(name)s"
+msgstr "Enlarge: %(name)s desktop"
+
+#: templates/blueos/home.html:21
+#, python-format
+msgid "Bureau %(name)s de Blue OS"
+msgstr "Blue OS %(name)s desktop"
+
+#: templates/blueos/home.html:28
+msgid "Capture à venir"
+msgstr "Screenshot coming soon"
+
+#: templates/blueos/home.html:37
+msgid "Télécharger"
+msgstr "Download"
+
+#: templates/blueos/home.html:42
+msgid "Capture du bureau"
+msgstr "Desktop screenshot"
+
+#: templates/blueos/home.html:44
+msgid "Fermer"
+msgstr "Close"
 
 #: templates/core/home.html:10
 msgid "Accès rapides"
 msgstr "Quick links"
 
-#: templates/core/home.html:12
+#: templates/core/home.html:13
 msgid "Télécharger BlueOS"
 msgstr "Download BlueOS"
 
-#: templates/core/home.html:13
+#: templates/core/home.html:17
 msgid "Télécharger Hub"
 msgstr "Download Hub"
 
-#: templates/core/home.html:16
+#: templates/core/home.html:21
 msgid "Assistants"
 msgstr "Assistants"
 
-#: templates/core/home.html:17
+#: templates/core/home.html:25
 msgid "Applications"
 msgstr "Apps"
 
 #: templates/core/placeholder.html:22
 msgid "Site en construction."
 msgstr "Site under construction."
+
+#: templates/partials/nav_links_blue.html:2
+#: templates/partials/nav_links_main.html:3
+msgid "application"
+msgstr "apps"
+
+#: templates/partials/nav_links_blue.html:5
+msgid "éditions"
+msgstr "editions"
+
+#: templates/partials/nav_links_blue.html:11
+msgid "Éducation"
+msgstr "Education"
+
+#: templates/partials/nav_links_blue.html:12
+msgid "Entreprise"
+msgstr "Enterprise"
+
+#: templates/partials/nav_links_blue.html:13
+msgid "Serveur"
+msgstr "Server"
+
+#: templates/partials/nav_links_blue.html:14
+msgid "Comparer les éditions"
+msgstr "Compare editions"
+
+#: templates/partials/nav_links_blue.html:17
+msgid "documentation"
+msgstr "documentation"
+
+#: templates/partials/nav_links_blue.html:18
+msgid "télécharger"
+msgstr "download"
+
+#: templates/partials/nav_links_main.html:2
+msgid "assistant"
+msgstr "assistants"
+
+#: templates/partials/nav_links_main.html:5
+msgid "articles"
+msgstr ""
+
+#: templates/partials/nav_links_main.html:6
+msgid "contact"
+msgstr ""
+
+#: templates/partials/nav_links_main.html:7
+msgid "à propos"
+msgstr "about"
 
 #: templates/partials/navbar.html:3
 msgid "Navigation principale"
@@ -72,23 +161,3 @@ msgstr "Library"
 #: templates/partials/navbar.html:17
 msgid "Menu"
 msgstr ""
-
-#: templates/partials/navbar.html:24
-msgid "assistant"
-msgstr "assistants"
-
-#: templates/partials/navbar.html:25
-msgid "application"
-msgstr "apps"
-
-#: templates/partials/navbar.html:27
-msgid "articles"
-msgstr ""
-
-#: templates/partials/navbar.html:28
-msgid "contact"
-msgstr ""
-
-#: templates/partials/navbar.html:29
-msgid "à propos"
-msgstr "about"
