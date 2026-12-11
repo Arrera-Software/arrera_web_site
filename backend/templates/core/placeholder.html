@@ -1,0 +1,29 @@
+{% load i18n %}<!DOCTYPE html>
+{% get_current_language as LANG %}
+<html lang="{{ LANG }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if arrera_site == "blue" %}Arrera Blue OS{% else %}Arrera Software{% endif %}</title>
+</head>
+<body>
+  {# Page technique provisoire : pas de design avant validation des maquettes. #}
+  <nav>
+    <a href="{{ SITE_URL }}/{{ LANG }}/">Arrera Software</a> ·
+    <a href="{{ BLUE_URL }}/{{ LANG }}/">Blue OS</a> ·
+    <a href="{{ LIBRAIRY_URL }}/">Librairy</a>
+    —
+    {% get_available_languages as LANGUAGES %}
+    {% for code, name in LANGUAGES %}
+      <a href="/{{ code }}/"{% if code == LANG %} aria-current="page"{% endif %}>{{ code|upper }}</a>
+    {% endfor %}
+  </nav>
+  <h1>{% if arrera_site == "blue" %}Arrera Blue OS{% else %}Arrera Software{% endif %}</h1>
+  <p>{% translate "Site en construction." %}</p>
+  <ul>
+    <li>site : <code>{{ arrera_site }}</code></li>
+    <li>langue : <code>{{ LANG }}</code></li>
+    <li>docs : <a href="/docs/">/docs/</a></li>
+  </ul>
+</body>
+</html>

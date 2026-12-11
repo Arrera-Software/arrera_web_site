@@ -1,0 +1,23 @@
+# Secrets / environnement
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Django
+backend/staticfiles/
+backend/media/
+*.mo
+
+# Front (plus tard)
+node_modules/
+frontend/dist/
+
+# MkDocs
+docs/*/site/
+
+# Éditeurs
+.vscode/
+.idea/
