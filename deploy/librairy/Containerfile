@@ -1,0 +1,17 @@
+# Librairy (port 8002) : compile la doc MkDocs et la sert telle quelle (fichiers statiques).
+# Contexte de build : la racine du dépôt (voir compose.yaml).
+
+FROM docker.io/library/python:3.14-slim AS docs
+
+ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+WORKDIR /build
+COPY docs/requirements.txt .
+RUN pip install -r requirements.txt
+COPY docs/ ./docs/
+RUN sh docs/build-docs.sh docs /out librairy
+
+# Serveur de fichiers statiques (aucun proxy : il ne fait que servir le dossier).
+FROM docker.io/library/nginx:1-alpine
+COPY deploy/librairy/default.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=docs /out/librairy /usr/share/nginx/html
+EXPOSE 80
