@@ -29,8 +29,7 @@
 
 ## Questions ouvertes
 
-- [ ] **Blue OS** : publieras-tu des GitHub Releases sur `arrera-release` ? Sinon, on écrit les notes de version dans l'admin (voir phase 3).
-- [ ] **Librairy** : utilise-t-elle déjà un plugin de traduction (ex. `mkdocs-static-i18n`) ? On reprend le même pour les autres docs. (Se verra à la réintégration.)
+_Aucune pour l'instant._
 
 ### Validé
 
@@ -39,6 +38,8 @@
 - [x] Doc des logiciels sous `arrera-software.fr/docs/`.
 - [x] E-mails : envoi par **ton serveur mail** (autre VPS), en SMTP authentifié.
 - [x] Blue OS a sa propre organisation GitHub : [`Arrera-Blue`](https://github.com/Arrera-Blue).
+- [x] Notes de version Blue OS **rédigées dans l'admin**, pas de GitHub Releases.
+- [x] Librairy : pas de plugin de traduction aujourd'hui, on ajoute `mkdocs-static-i18n` (voir phase 6).
 - [x] Articles : la version anglaise est **facultative**. Sans traduction, la page EN affiche le texte français avec la mention « Article disponible en français uniquement ».
 
 ---
@@ -80,6 +81,7 @@ blue.arrera-software.fr               (même Django, port dev 8001)
   /                       Accueil Blue OS, dans l'esprit getfedora.org
   /editions/              Home · School · Enterprise · Server (comparatif)
   /telecharger/           Choix de l'édition et de l'architecture (x86_64 / ARM64), checksum, prérequis
+  /notes-de-version/      Notes de version (rédigées dans l'admin)
   /docs/                  ► MkDocs « Blue OS » (installation, utilisation…)
 
 librairy.arrera-software.fr           (statique, port dev 8002)
@@ -187,7 +189,12 @@ storage.arrera-software.fr  (autre VPS, inchangé) ◄── lu par Django pour 
 - [ ] **Lien avec l'organisation GitHub [`Arrera-Blue`](https://github.com/Arrera-Blue)** :
   - « Code source » → l'organisation ; « Signaler un bug » → Issues de `arrera-release` (ou d'un dépôt dédié) ;
   - page « Composants » optionnelle : les briques maison (arrera-dock, arrera-top-bar, arrera-app-menu, arrera-spot, arrera-installer, Blue Hub, Package Manager…) avec un lien vers leur dépôt ;
-  - **notes de version** : aucun dépôt n'a de GitHub Release pour l'instant. Elles s'écrivent donc dans l'admin (modèle `BlueRelease` lié à l'année et aux images). Si des Releases sont publiées un jour sur `arrera-release`, on y branche la synchro de l'app `software`.
+- [ ] **Notes de version rédigées dans l'admin** : modèle `BlueRelease`.
+  - Champs : version/année (ex. 2026), titre, date de sortie, notes en Markdown FR/EN, éditions concernées, statut (brouillon / publiée / LTS / fin de support).
+  - Liée aux `Image` de la même année, synchronisées depuis le storage : la page de téléchargement affiche la version, sa date et un lien vers ses notes.
+  - Pages publiques : `/notes-de-version/` (liste) et `/notes-de-version/<version>/`, sur `blue.arrera-software.fr`.
+  - Même éditeur Markdown que les articles. Option : en publiant une note, créer automatiquement un brouillon d'article d'annonce.
+  - Dans l'admin, alerte quand des ISO d'une nouvelle année arrivent sur le storage sans note de version.
 - [ ] **À faire côté storage** (recommandé) :
   - [ ] Générer un `SHA256SUMS` dans chaque dossier (`sha256sum *.iso > SHA256SUMS`), indispensable pour que les utilisateurs vérifient l'ISO.
   - [ ] Activer `autoindex_format json;` (ou un `manifest.json`), plus fiable que lire la page HTML.
@@ -256,8 +263,16 @@ storage.arrera-software.fr  (autre VPS, inchangé) ◄── lu par Django pour 
 ## Phase 6 — Documentation (3 projets MkDocs)
 
 - [ ] **Thème commun** (`docs/theme/`) : surcharge de Material for MkDocs (`overrides/main.html`) avec la barre commune, les couleurs, les polices et le logo. Les 3 projets l'utilisent.
-- [ ] **Traduction FR/EN** : le même plugin pour les 3 projets (ex. `mkdocs-static-i18n`), aligné sur Librairy.
-- [ ] **Librairy** (`docs/librairy/`) : réintégrer le projet existant, sans changer les URLs, donc sans redirection.
+- [ ] **Traduction FR/EN** : plugin **`mkdocs-static-i18n`** pour les 3 projets. Un fichier par langue (`page.fr.md` / `page.en.md`), un sélecteur de langue dans l'en-tête, une recherche par langue.
+- [ ] **Librairy** (`docs/librairy/`) : réintégrer [`Arrera-Software/librairy-website`](https://github.com/Arrera-Software/librairy-website).
+  - État actuel : Material for MkDocs (palette indigo), 4 pages (`index`, `arreratk`, `arreraqt`, `pycozmo`), `Containerfile` Python 3.14 → Nginx (déjà dans l'esprit du projet).
+  - Import avec `git subtree`, pour **garder l'historique** du dépôt.
+  - Bilinguisme : aujourd'hui l'accueil empile FR puis EN sur la même page, et les pages de lib sont en anglais seulement. Il faut séparer en `index.fr.md` / `index.en.md` et traduire les pages de lib en FR, ou laisser le repli sur l'anglais.
+  - Corriger l'encart `> [!IMPORTANT]` d'`arreratk.md` : c'est la syntaxe GitHub, que MkDocs n'affiche pas comme une alerte. Le remplacer par `!!! warning` (extension `admonition`).
+  - Harmoniser le nom de Pycozmo : `new_Pycozmo` dans le menu, `nexo_Pycozmo` sur l'accueil.
+  - `mkdocstrings` est installé mais pas utilisé : soit on le retire, soit on s'en sert pour générer l'API depuis les docstrings.
+  - Supprimer `index.php` (ancienne page « En cours de développement »), le `Dockerfile` et `compile.sh` : le build passe dans le `Containerfile` commun du conteneur `web`.
+  - Les URLs actuelles (`/arreratk/`, `/arreraqt/`, `/pycozmo/`) restent valides en français. Si le préfixe de langue change, prévoir des redirections.
 - [ ] **Doc des logiciels** (`docs/logiciels/`) : SIX, Ryley, Copilote, puis Hub, Interface et Arrera Markdown. Reprise du contenu de `/docSix`, `/docRyley` et `/docCopilote`.
 - [ ] **Doc Blue OS** (`docs/blueos/`) : installation (clé USB, vérification du SHA256), différences entre éditions, premiers pas.
 - [ ] Build des 3 projets dans le `Containerfile` du conteneur `web`.
