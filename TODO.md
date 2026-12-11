@@ -1,6 +1,6 @@
 # Refonte arrera-software.fr — TODO
 
-> Statut : **étape préliminaire** (cadrage). Rien n'est codé pour l'instant.
+> Statut : cadrage terminé. **Squelette technique en place** (compose Podman + Django, sans les pages). Prochaine étape : maquettes.
 
 ## Décisions prises
 
@@ -128,7 +128,7 @@ Les 3 docs sont des **projets MkDocs indépendants** : chacun a son dossier, son
 
 ## Phase 2 — Infrastructure Podman
 
-- [ ] Arborescence du dépôt :
+- [x] Arborescence du dépôt :
   ```
   backend/          Django
   frontend/         Îlots React (Vite)
@@ -137,19 +137,20 @@ Les 3 docs sont des **projets MkDocs indépendants** : chacun a son dossier, son
     logiciels/      MkDocs doc des logiciels
     blueos/         MkDocs doc Blue OS
     librairy/       MkDocs Librairy (projet existant réintégré)
-  deploy/           Nginx interne, Quadlet, scripts
+  deploy/           Conteneur Librairy, Quadlet, scripts
   ```
-- [ ] `Containerfile` de l'app, multi-étapes : build Vite (Node) → image Python finale (Gunicorn). Node n'est donc pas requis sur la machine.
-- [ ] `Containerfile` du conteneur `web` : build des 3 MkDocs → image Nginx qui contient les sites statiques.
-- [ ] `compose.yaml` (podman-compose) : `app` (Django/Gunicorn), `db` (PostgreSQL), `web` (Nginx interne). **Pas de NPM Plus dans le compose** : il tourne déjà sur le serveur de prod, à part, et n'est pas nécessaire en dev.
-- [ ] Image de base `python:3.14-slim`, avec Django en dernière version épinglée dans `requirements` ou `pyproject`.
-- [ ] Conteneur **`web` (Nginx interne)** : il expose les mêmes 3 ports en dev et en prod.
-  - `:8000` → `/docs/` = MkDocs logiciels, `/media/` = fichiers uploadés, le reste → Django ;
-  - `:8001` → `/docs/` = MkDocs Blue OS, le reste → Django ;
-  - `:8002` → MkDocs Librairy.
-- [ ] Fichiers statiques (CSS/JS) servis par Django avec **WhiteNoise**.
-- [ ] Adresses **paramétrées par variables d'environnement** (`SITE_URL`, `BLUE_URL`, `LIBRAIRY_URL`, `STORAGE_URL`), lues par Django et injectées dans les builds MkDocs (liens de la barre commune).
-- [ ] Fichiers `.env.dev` et `.env.prod`. En dev : `DEBUG=True` et pas d'indexation (`X-Robots-Tag: noindex`), au cas où le VPS serait accessible depuis Internet.
+- [x] `Containerfile` de l'app (Python 3.14 + Django 6.1.4 + Gunicorn). L'étape de build Vite (Node) sera ajoutée avec le front.
+- [x] Docs : `logiciels` et `blueos` compilées dans l'image Django ; `librairy` dans son propre conteneur (fichiers statiques).
+- [x] `compose.yaml` (podman-compose) : `db` (PostgreSQL), `site` et `blue` (même image Django), `librairy`. **Pas de reverse proxy**, ni en dev ni dans le compose. NPM Plus tourne déjà sur le serveur de prod, à part.
+- [x] Image de base `python:3.14-slim`, avec Django en dernière version épinglée dans `requirements` ou `pyproject`.
+- [x] **3 sites, 3 ports**, chacun servi directement, mêmes ports en dev et en prod :
+  - `:8000` → conteneur `site` : Django (`ARRERA_SITE=main`) + admin + `/docs/` logiciels + `/media/` ;
+  - `:8001` → conteneur `blue` : Django (`ARRERA_SITE=blue`) + `/docs/` Blue OS + `/media/` ;
+  - `:8002` → conteneur `librairy` : MkDocs Librairy (fichiers statiques).
+  - Docs servies par WhiteNoise et médias par Django : pas de serveur web séparé.
+- [x] Fichiers statiques (CSS/JS) et docs MkDocs servis par Django avec **WhiteNoise**.
+- [x] Adresses **paramétrées par variables d'environnement** (`SITE_URL`, `BLUE_URL`, `LIBRAIRY_URL`, `STORAGE_URL`), lues par Django et injectées dans les builds MkDocs (liens de la barre commune).
+- [x] Modèles `.env.dev.example` et `.env.prod.example` (à copier en `.env`). En dev : `DEBUG=True` et pas d'indexation (`X-Robots-Tag: noindex`), au cas où le VPS serait accessible depuis Internet.
 - [ ] Ouvrir les ports 8000 à 8002 dans le pare-feu du VPS de dev (`firewalld`), ou passer par un tunnel SSH.
 - [ ] Production : unités **Quadlet** (systemd) sur AlmaLinux.
 
@@ -157,10 +158,10 @@ Les 3 docs sont des **projets MkDocs indépendants** : chacun a son dossier, son
 
 ```
 Internet ──► NPM Plus (déjà en place : 80/443, certificats)
-              ├─ arrera-software.fr          ─► 127.0.0.1:8000 ┐
-              ├─ www.arrera-software.fr      ─► redirection 301 vers arrera-software.fr
-              ├─ blue.arrera-software.fr     ─► 127.0.0.1:8001 ├─ conteneur web (Nginx interne) ─► Django ─► PostgreSQL
-              └─ librairy.arrera-software.fr ─► 127.0.0.1:8002 ┘
+              ├─ arrera-software.fr          ─► 127.0.0.1:8000  conteneur site  (Django) ─┐
+              ├─ www.arrera-software.fr      ─► redirection 301 vers arrera-software.fr    ├─► PostgreSQL
+              ├─ blue.arrera-software.fr     ─► 127.0.0.1:8001  conteneur blue  (Django) ─┘
+              └─ librairy.arrera-software.fr ─► 127.0.0.1:8002  conteneur librairy (statique)
 
 storage.arrera-software.fr  (autre VPS, inchangé) ◄── lu par Django pour lister les ISO
 ```
@@ -168,7 +169,8 @@ storage.arrera-software.fr  (autre VPS, inchangé) ◄── lu par Django pour 
 - [ ] DNS : enregistrements A/AAAA des trois domaines (+ `www`) vers l'IP du serveur, si ce n'est pas déjà fait.
 - [ ] Dans NPM Plus : un « Proxy Host » par domaine vers le bon port, avec SSL, Force SSL et HTTP/2.
 - [ ] Les ports 8000 à 8002 sont publiés sur `127.0.0.1` seulement (ou sur un réseau partagé avec NPM Plus, s'il tourne en conteneur).
-- [ ] Django derrière un proxy : `SECURE_PROXY_SSL_HEADER`, `USE_X_FORWARDED_HOST`, vraie IP du client pour la limite de débit.
+- [x] Django derrière NPM Plus : `SECURE_PROXY_SSL_HEADER`, chaque processus n'accepte que son propre domaine.
+- [ ] Vraie IP du client (en-tête `X-Forwarded-For` de NPM Plus) pour la limite de débit du formulaire de contact.
 - [ ] Podman rootless : `loginctl enable-linger` pour que les services démarrent sans session ouverte.
 - [ ] Déploiement : build des images (en dev ou par une GitHub Action) → push vers un registre (GHCR) → `pull` sur le serveur → `migrate` → redémarrage des services. À regrouper dans un script `deploy.sh`.
 - [ ] Mises à jour automatiques des images avec `podman auto-update` (en option).
@@ -178,8 +180,8 @@ storage.arrera-software.fr  (autre VPS, inchangé) ◄── lu par Django pour 
 
 ## Phase 3 — Backend Django
 
-- [ ] Projet Django et réglages séparés dev/prod.
-- [ ] Routage par hôte : `urls_site.py` et `urls_blue.py`, plus un helper pour construire des liens absolus d'un site à l'autre.
+- [x] Projet Django 6.1.4 : un seul `settings.py` piloté par `.env` (dev/prod), apps vides `core`, `software`, `blueos`, `blog`, `contact`.
+- [x] Routage par hôte : `urls_site.py` et `urls_blue.py`, plus un helper pour construire des liens absolus d'un site à l'autre.
 - [ ] **Traductions FR/EN** :
   - interface traduite avec l'i18n de Django (fichiers `.po`), URLs préfixées `/fr/` et `/en/` (`i18n_patterns`) ;
   - langue détectée à la première visite depuis le navigateur, puis mémorisée ;
@@ -239,7 +241,7 @@ storage.arrera-software.fr  (autre VPS, inchangé) ◄── lu par Django pour 
   - vérifier que le serveur de prod peut joindre le serveur mail sur ce port (pare-feu des deux côtés) ;
   - vérifier SPF, DKIM et DMARC du domaine, pour que les accusés de réception n'arrivent pas en spam ;
   - le champ « Répondre à » de la notification = l'e-mail du visiteur, pour lui répondre en un clic ;
-  - en dev : envoi désactivé (les mails s'affichent dans la console) ou relais de test (Mailpit en conteneur).
+  - en dev : même serveur mail, avec des adresses de test créées pour l'occasion (pas de Mailpit). Sans `EMAIL_HOST`, les mails s'affichent dans les journaux.
 - [ ] Envoi des mails en arrière-plan ou avec un délai d'attente court : si le serveur mail ne répond pas, le formulaire reste rapide et le message est quand même enregistré.
 - [ ] RGPD : suppression automatique des messages après 12 mois (commande planifiée), mention d'information sous le formulaire.
 
@@ -286,11 +288,11 @@ storage.arrera-software.fr  (autre VPS, inchangé) ◄── lu par Django pour 
   - Corriger l'encart `> [!IMPORTANT]` d'`arreratk.md` : c'est la syntaxe GitHub, que MkDocs n'affiche pas comme une alerte. Le remplacer par `!!! warning` (extension `admonition`).
   - Harmoniser le nom de Pycozmo : `new_Pycozmo` dans le menu, `nexo_Pycozmo` sur l'accueil.
   - `mkdocstrings` est installé mais pas utilisé : soit on le retire, soit on s'en sert pour générer l'API depuis les docstrings.
-  - Supprimer `index.php` (ancienne page « En cours de développement »), le `Dockerfile` et `compile.sh` : le build passe dans le `Containerfile` commun du conteneur `web`.
+  - Supprimer `index.php` (ancienne page « En cours de développement »), le `Dockerfile` et `compile.sh` : le build passe dans [deploy/librairy/Containerfile](deploy/librairy/Containerfile).
   - Les URLs actuelles (`/arreratk/`, `/arreraqt/`, `/pycozmo/`) restent valides en français. Si le préfixe de langue change, prévoir des redirections.
 - [ ] **Doc des logiciels** (`docs/logiciels/`) : SIX, Ryley, Copilote, puis Hub, Interface et Arrera Markdown. Reprendre le contenu actuel de `/docSix`, `/docRyley` et `/docCopilote` et le passer en Markdown.
 - [ ] **Doc Blue OS** (`docs/blueos/`) : installation (clé USB, vérification du SHA256), différences entre éditions, premiers pas.
-- [ ] Build des 3 projets dans le `Containerfile` du conteneur `web`.
+- [x] Build des 3 projets dans les images (`docs/build-docs.sh`).
 - [ ] Liens croisés : fiche logiciel → sa doc ; page de téléchargement Blue OS → guide d'installation.
 
 ## Phase 7 — Migration et mise en ligne
