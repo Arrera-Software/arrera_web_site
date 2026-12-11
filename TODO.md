@@ -29,7 +29,8 @@
 
 ## Questions ouvertes
 
-_Aucune pour l'instant._
+- [ ] **Arrera Markdown** : quel est son dépôt GitHub ?
+- [ ] **Composants** (Neuron Network, Gazelle, Lynx, Arrera TK) : une vraie fiche chacun, ou une simple section de présentation sans téléchargement ?
 
 ### Validé
 
@@ -44,24 +45,32 @@ _Aucune pour l'instant._
 
 ---
 
-## Phase 0 — Cadrage et contenu
+## Référence
 
-- [ ] Inventorier le contenu du site actuel : textes, images `.webp`, 11 articles.
-- [ ] Lister les anciennes URLs et prévoir des **redirections 301**, pour ne pas perdre le référencement :
-  - `/index`, `/assistant`, `/interface`, `/hub`, `/hub.php`, `/articles`, `/contact`, `/a-propos` → nouvelles pages
-  - `/discoverSix`, `/discoverRyley`, `/discoverCopilote`, `/discoverArreraMd.php` → fiches logiciels
-  - `/docSix`, `/docRyley`, `/docCopilote` → `/docs/six/`, `/docs/ryley/`, `/docs/copilote/`
-- [ ] Lister les logiciels et leur dépôt GitHub :
-  - Arrera Hub — `Arrera-Software/arrera_hub`
-  - Arrera Interface (I2026, I2025 LTS ; I2024 archivée) — `Arrera-Software/Arrera-Interface`
-  - Arrera SIX — `Arrera-Software/Six`
-  - Arrera RYLEY — `Arrera-Software/Ryley`
-  - Arrera COPILOTE — `Arrera-Software/Arrera-Copilote`
-  - Arrera Markdown — dépôt ?
-  - Composants (Neuron Network, Gazelle, Lynx, Arrera TK) : à présenter, sans téléchargement ?
-- [ ] Récupérer les logos en bonne qualité, idéalement en SVG.
-- [ ] Visuels Blue OS déjà disponibles : dépôts [`Arrera-Blue/asset`](https://github.com/Arrera-Blue/asset) (`svg/`, `icone/`, `baniere/`, `wallpaper/`), [`arrera-branding`](https://github.com/Arrera-Blue/arrera-branding) (avec un dossier `editions/`) et [`arrera-wallpapers`](https://github.com/Arrera-Blue/arrera-wallpapers). À utiliser pour les maquettes Blue OS.
-- [ ] Récupérer le contenu actuel de la doc des assistants (`/docSix`…) pour le passer en Markdown.
+### Logiciels et dépôts
+
+| Logiciel | Dépôt GitHub |
+|---|---|
+| Arrera Hub | `Arrera-Software/arrera_hub` |
+| Arrera Interface (I2026, I2025 LTS ; I2024 archivée) | `Arrera-Software/Arrera-Interface` |
+| Arrera SIX | `Arrera-Software/Six` |
+| Arrera RYLEY | `Arrera-Software/Ryley` |
+| Arrera COPILOTE | `Arrera-Software/Arrera-Copilote` |
+| Arrera Markdown | ? |
+| Blue OS | organisation `Arrera-Blue` (ISO sur `storage.arrera-software.fr`) |
+| Librairy | `Arrera-Software/librairy-website` |
+
+### Anciennes URLs → nouvelles (redirections 301)
+
+| Ancienne | Nouvelle |
+|---|---|
+| `/index` | `/` |
+| `/assistant`, `/interface` | `/logiciels/` (filtré sur la catégorie) |
+| `/hub`, `/hub.php` | `/logiciels/arrera-hub/` |
+| `/discoverSix`, `/discoverRyley`, `/discoverCopilote` | `/logiciels/six/`, `/logiciels/ryley/`, `/logiciels/copilote/` |
+| `/discoverArreraMd.php` | `/logiciels/arrera-markdown/` |
+| `/docSix`, `/docRyley`, `/docCopilote` | `/docs/six/`, `/docs/ryley/`, `/docs/copilote/` |
+| `/articles`, `/contact`, `/a-propos` | `/articles/`, `/contact/`, `/a-propos/` |
 
 ### Arborescence
 
@@ -93,6 +102,12 @@ Un seul projet Django sert `arrera-software.fr` et `blue.arrera-software.fr`. Il
 Les 3 docs sont des **projets MkDocs indépendants** : chacun a son dossier, son build, sa navigation et sa recherche. Elles ne se mélangent pas. Elles partagent seulement un thème commun (couleurs, polices, barre de navigation).
 
 ## Phase 1 — Design et maquettes
+
+**Matière première** (à rassembler avant de dessiner) :
+
+- [ ] Logos Arrera en bonne qualité, idéalement en SVG (logiciels et logo principal).
+- [ ] Visuels Blue OS : dépôts [`Arrera-Blue/asset`](https://github.com/Arrera-Blue/asset) (`svg/`, `icone/`, `baniere/`, `wallpaper/`), [`arrera-branding`](https://github.com/Arrera-Blue/arrera-branding) (dossier `editions/`) et [`arrera-wallpapers`](https://github.com/Arrera-Blue/arrera-wallpapers).
+- [ ] Vrais textes du site actuel (présentations des logiciels, accroches), pour que les maquettes soient remplies de contenu réel et pas de faux texte.
 
 **Maquettes nécessaires** (elles fixent le style, le reste en découle) :
 
@@ -273,14 +288,15 @@ storage.arrera-software.fr  (autre VPS, inchangé) ◄── lu par Django pour 
   - `mkdocstrings` est installé mais pas utilisé : soit on le retire, soit on s'en sert pour générer l'API depuis les docstrings.
   - Supprimer `index.php` (ancienne page « En cours de développement »), le `Dockerfile` et `compile.sh` : le build passe dans le `Containerfile` commun du conteneur `web`.
   - Les URLs actuelles (`/arreratk/`, `/arreraqt/`, `/pycozmo/`) restent valides en français. Si le préfixe de langue change, prévoir des redirections.
-- [ ] **Doc des logiciels** (`docs/logiciels/`) : SIX, Ryley, Copilote, puis Hub, Interface et Arrera Markdown. Reprise du contenu de `/docSix`, `/docRyley` et `/docCopilote`.
+- [ ] **Doc des logiciels** (`docs/logiciels/`) : SIX, Ryley, Copilote, puis Hub, Interface et Arrera Markdown. Reprendre le contenu actuel de `/docSix`, `/docRyley` et `/docCopilote` et le passer en Markdown.
 - [ ] **Doc Blue OS** (`docs/blueos/`) : installation (clé USB, vérification du SHA256), différences entre éditions, premiers pas.
 - [ ] Build des 3 projets dans le `Containerfile` du conteneur `web`.
 - [ ] Liens croisés : fiche logiciel → sa doc ; page de téléchargement Blue OS → guide d'installation.
 
 ## Phase 7 — Migration et mise en ligne
 
-- [ ] Importer les 11 articles existants et les images.
+- [ ] Importer le contenu du site actuel : 11 articles, textes des fiches logiciels et images `.webp`.
+- [ ] Créer les redirections 301 (tableau « Anciennes URLs » en haut du fichier) et les tester une par une.
 - [ ] Première synchro des releases GitHub et des ISO Blue OS.
 - [ ] Traduire en anglais les pages principales (les articles peuvent suivre plus tard).
 - [ ] Tests : modèles, synchros (réponses GitHub et storage simulées), pages principales, formulaire de contact.
