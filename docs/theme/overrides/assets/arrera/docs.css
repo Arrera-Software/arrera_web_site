@@ -8,8 +8,7 @@
   --md-text-font: "Adwaita Sans", "Inter", "SF Pro Text";
 }
 
-/* Couleurs : bleu Arrera. Les jetons de la grille suivent le thème choisi
-   dans Material (qui peut différer du système si on utilise le bouton). */
+/* Couleurs : bleu Arrera */
 [data-md-color-scheme="default"] {
   --md-default-bg-color: #fafafb;
   --md-primary-fg-color: #0a4bf2;
@@ -18,8 +17,6 @@
   --md-accent-fg-color: #0039d1;
   --md-accent-fg-color--transparent: rgba(10, 75, 242, 0.1);
   --md-typeset-a-color: #0a4bf2;
-  --grid-line: rgba(0, 0, 0, 0.075);
-  --grid-debris: rgba(10, 75, 242, 0.55);
 }
 
 [data-md-color-scheme="slate"] {
@@ -30,12 +27,7 @@
   --md-accent-fg-color: #9db5ff;
   --md-accent-fg-color--transparent: rgba(90, 130, 255, 0.14);
   --md-typeset-a-color: #9db5ff;
-  --grid-line: rgba(255, 255, 255, 0.07);
-  --grid-debris: rgba(90, 130, 255, 0.6);
 }
-
-/* La grille passe derrière le contenu */
-.md-container { position: relative; z-index: 1; }
 
 /* ------------------------------------------------------------------ */
 /* Barre unique : la barre commune remplace l'en-tête Material          */

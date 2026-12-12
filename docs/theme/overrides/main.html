@@ -1,7 +1,7 @@
 {#-
   Thème commun des 3 docs Arrera (Librairy, logiciels, Blue OS).
-  Ajoute à Material for MkDocs : la barre commune (à la place de son en-tête),
-  la grille d'arrière-plan et les couleurs Arrera. Les fichiers de assets/arrera-commun/ sont copiés
+  Ajoute à Material for MkDocs : la barre commune (à la place de son en-tête)
+  et les couleurs Arrera. Pas de grille d'arrière-plan dans les docs (lisibilité). Les fichiers de assets/arrera-commun/ sont copiés
   depuis backend/static au build (docs/build-docs.sh) : une seule source.
 -#}
 {% extends "base.html" %}
@@ -13,12 +13,6 @@
 {% endblock %}
 
 {% block header %}
-  <canvas id="arrera-grid" class="bg-grid" aria-hidden="true"></canvas>
   {# partials/header.html : la barre commune, qui remplace l'en-tête Material #}
   {{ super() }}
-{% endblock %}
-
-{% block scripts %}
-  {{ super() }}
-  <script src="{{ 'assets/arrera-commun/grid.js' | url }}" defer></script>
 {% endblock %}
